@@ -116,22 +116,40 @@
   main > div > section:nth-child(4) { animation-delay: 0.15s; }
   main > div > section:nth-child(5) { animation-delay: 0.2s; }
 
-  /* Hero Banner richness */
+  /* Hero Banner richness + 3D elevation */
   section[aria-label="Portal Utama FMSGA Mayapada Hospital Kuningan"] {
     position: relative;
-    box-shadow: 0 22px 46px -18px rgba(6, 41, 77, 0.44);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 28px 60px -18px rgba(6, 41, 77, 0.48),
+      0 12px 24px -10px rgba(12, 94, 90, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  [data-testid="hero-gallery-showcase"] img {
+    transition: transform 2.4s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: scale(1.03);
+  }
+  [data-testid="hero-gallery-showcase"]:hover img {
+    transform: scale(1.07);
   }
 
-  /* Solid sticky header (zero bleed-through) */
+  /* Modern Frosted Glassmorphic Sticky Header & Sidebar */
   header.sticky {
     z-index: 40 !important;
-    background-color: #ffffff !important;
-    box-shadow: 0 4px 20px -8px rgba(15, 23, 42, 0.12);
+    background-color: rgba(255, 255, 255, 0.84) !important;
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    box-shadow: 0 8px 28px -10px rgba(15, 23, 42, 0.12), inset 0 -1px 0 rgba(226, 232, 240, 0.7);
   }
   html.dark header.sticky {
-    background-color: #0f172a !important;
-    box-shadow: 0 4px 20px -8px rgba(0, 0, 0, 0.55);
+    background-color: rgba(15, 23, 42, 0.84) !important;
+    box-shadow: 0 8px 28px -10px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(51, 65, 85, 0.6);
+  }
+  aside > div {
+    box-shadow: 8px 0 30px -18px rgba(15, 23, 42, 0.1);
+  }
+  html.dark aside > div {
+    box-shadow: 8px 0 30px -18px rgba(0, 0, 0, 0.55);
   }
 
   /* Sidebar active item polish */
@@ -139,27 +157,66 @@
     transition: all 0.18s ease;
   }
 
-  /* Division Portal Cards: thicker top accent + pixel-perfect alignment + unit glow */
+  /* Quick Actions Bar 3D Glass Card */
+  [data-testid="command-center-quick-actions"] {
+    box-shadow:
+      0 10px 26px -14px rgba(15, 23, 42, 0.16),
+      0 2px 6px -2px rgba(15, 23, 42, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  html.dark [data-testid="command-center-quick-actions"] {
+    box-shadow:
+      0 14px 30px -14px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+
+  /* Division Portal Cards: 3D perspective, bevel highlight, floating icon depth */
   [data-testid^="portal-card-"] {
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+    transform-style: preserve-3d;
+    will-change: transform;
+    box-shadow:
+      0 12px 28px -14px rgba(15, 23, 42, 0.14),
+      0 4px 10px -4px rgba(15, 23, 42, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+  }
+  html.dark [data-testid^="portal-card-"] {
+    box-shadow:
+      0 14px 30px -14px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
   [data-testid^="portal-card-"] > div:first-child {
     height: 4px !important;
   }
+  [data-testid^="portal-card-"] .h-10.w-10 {
+    transform: translateZ(16px);
+    box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.16);
+  }
   [data-testid="portal-card-FMS"]:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 18px 34px -14px rgba(0, 84, 159, 0.24), 0 4px 12px -4px rgba(0, 84, 159, 0.08);
+    box-shadow: 0 24px 44px -16px rgba(0, 84, 159, 0.28), 0 8px 18px -6px rgba(0, 84, 159, 0.12);
   }
   [data-testid="portal-card-GA"]:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 18px 34px -14px rgba(15, 23, 42, 0.22), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 24px 44px -16px rgba(15, 23, 42, 0.26), 0 8px 18px -6px rgba(15, 23, 42, 0.12);
   }
   [data-testid="portal-card-K3L"]:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 18px 34px -14px rgba(0, 155, 77, 0.24), 0 4px 12px -4px rgba(0, 155, 77, 0.08);
+    box-shadow: 0 24px 44px -16px rgba(0, 155, 77, 0.28), 0 8px 18px -6px rgba(0, 155, 77, 0.12);
   }
   html.dark [data-testid^="portal-card-"]:hover {
-    box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(56, 189, 248, 0.22);
+    box-shadow: 0 24px 46px -14px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(56, 189, 248, 0.28);
+  }
+
+  /* Tactile 3D Buttons */
+  [data-testid^="launch-portal-"],
+  [data-testid="btn-emergency-shift"],
+  [data-testid="btn-install-pwa"] {
+    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.18s ease;
+  }
+  [data-testid^="launch-portal-"]:active,
+  [data-testid="btn-emergency-shift"]:active,
+  [data-testid="btn-install-pwa"]:active {
+    transform: translateY(1px) scale(0.985);
+    box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.2);
   }
 
   @media (min-width: 768px) {
@@ -171,11 +228,21 @@
     }
   }
 
-  /* KPI Summary Cards */
+  /* KPI Summary Cards 3D */
   section[aria-label="Ringkasan Kinerja FMSGA"] > div > div {
     position: relative;
     overflow: hidden;
+    transform-style: preserve-3d;
+    will-change: transform;
+    box-shadow:
+      0 10px 24px -14px rgba(15, 23, 42, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+  }
+  html.dark section[aria-label="Ringkasan Kinerja FMSGA"] > div > div {
+    box-shadow:
+      0 12px 26px -14px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
   section[aria-label="Ringkasan Kinerja FMSGA"] > div > div::before {
     content: "";
@@ -185,28 +252,35 @@
     right: 0;
     height: 3px;
     background: linear-gradient(90deg, #00549F, #009B4D);
-    opacity: 0.75;
+    opacity: 0.82;
     transition: opacity 0.22s ease;
   }
   section[aria-label="Ringkasan Kinerja FMSGA"] > div > div:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 28px -12px rgba(0, 84, 159, 0.16);
+    box-shadow: 0 20px 36px -14px rgba(0, 84, 159, 0.22);
   }
   section[aria-label="Ringkasan Kinerja FMSGA"] > div > div:hover::before {
     opacity: 1;
   }
 
-  /* Quality & Program cards hover */
+  /* Quality, Program & Photo cards 3D */
   [data-testid^="indicator-card-"],
   [data-testid^="program-card-"],
   [data-testid^="photo-card-"] {
+    transform-style: preserve-3d;
+    will-change: transform;
+    box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+  }
+  html.dark [data-testid^="indicator-card-"],
+  html.dark [data-testid^="program-card-"],
+  html.dark [data-testid^="photo-card-"] {
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
   [data-testid^="indicator-card-"]:hover,
   [data-testid^="program-card-"]:hover,
   [data-testid^="photo-card-"]:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.12);
+    transform: translateY(-4px);
+    box-shadow: 0 18px 34px -12px rgba(15, 23, 42, 0.18);
   }
 
   /* Adaptive gallery grid */
@@ -235,7 +309,7 @@
     color: #ffffff;
     font-size: 12px;
     font-weight: 600;
-    box-shadow: 0 10px 24px -6px rgba(0, 84, 159, 0.45);
+    box-shadow: 0 12px 26px -6px rgba(0, 84, 159, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     border: 1px solid rgba(255, 255, 255, 0.2);
     cursor: pointer;
     opacity: 0;
@@ -261,20 +335,22 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.45rem 0.85rem;
+    padding: 0.45rem 0.9rem;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.88);
     color: #0f172a;
     font-size: 11px;
     font-weight: 600;
     border: 1px solid rgba(203, 213, 225, 0.9);
-    box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.14);
-    backdrop-filter: blur(8px);
+    box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
   html.dark #fmsga-live-pill {
-    background: rgba(15, 23, 42, 0.95);
+    background: rgba(15, 23, 42, 0.88);
     color: #e2e8f0;
     border-color: rgba(51, 65, 85, 0.9);
+    box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
   #fmsga-live-dot {
     width: 8px;
@@ -20485,11 +20561,35 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
       }
     }, { passive: true });
 
-    // 2. Live Operational Status & Clock Pill
+    // 2. Live Operational Status, Cloud Sync & Clock Pill
     var pill = document.createElement("div");
     pill.id = "fmsga-live-pill";
-    pill.innerHTML = "<span id=\"fmsga-live-dot\"></span><span style=\"color:#007A3D\">SIAGA 24/7</span><span style=\"opacity:.35\">|</span><span id=\"fmsga-clock\" style=\"font-family:var(--font-mono);font-variant-numeric:tabular-nums\"></span>";
+    pill.innerHTML = "<span id=\"fmsga-live-dot\"></span><span style=\"color:#007A3D\">SIAGA 24/7</span><span style=\"opacity:.35\">|</span><span style=\"color:#00549F\">CLOUD SYNC</span><span style=\"opacity:.35\">|</span><span id=\"fmsga-clock\" style=\"font-family:var(--font-mono);font-variant-numeric:tabular-nums\"></span>";
     document.body.appendChild(pill);
+
+    // 3. Interactive 3D Tilt on Cards (desktop hover, respects reduced-motion)
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var hasFinePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+    if (!reduceMotion && hasFinePointer) {
+      var tiltSelector = "[data-testid^='portal-card-'], section[aria-label='Ringkasan Kinerja FMSGA'] > div > div, [data-testid^='photo-card-']";
+      document.addEventListener("mousemove", function (ev) {
+        var card = ev.target && ev.target.closest ? ev.target.closest(tiltSelector) : null;
+        if (!card) return;
+        var rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var x = (ev.clientX - rect.left) / rect.width - 0.5;
+        var y = (ev.clientY - rect.top) / rect.height - 0.5;
+        var rx = (-y * 5.5).toFixed(2);
+        var ry = (x * 5.5).toFixed(2);
+        card.style.transform = "perspective(950px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) translateY(-4px)";
+      }, { passive: true });
+      document.addEventListener("mouseout", function (ev) {
+        var card = ev.target && ev.target.closest ? ev.target.closest(tiltSelector) : null;
+        if (!card) return;
+        if (ev.relatedTarget && card.contains(ev.relatedTarget)) return;
+        card.style.transform = "";
+      }, { passive: true });
+    }
 
     function updateClock() {
       var el = document.getElementById("fmsga-clock");
