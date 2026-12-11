@@ -13036,7 +13036,7 @@ Error generating stack: ` + l.message + `
   var ot = q(Ge(), 1);
 
   // src/utils/imageUpload.ts
-  function Ni(e, a = 1280, t = 0.82) {
+  function Ni(e, a = 960, t = 0.78) {
     return new Promise((l, u) => {
       if (!e.type.startsWith("image/")) {
         u(new Error("File harus berupa gambar (PNG, JPG, atau WebP)."));
@@ -13059,8 +13059,13 @@ Error generating stack: ` + l.message + `
               l(s);
               return;
             }
+            n.fillStyle = "#ffffff";
+            n.fillRect(0, 0, c, f);
             n.drawImage(r, 0, 0, c, f);
-            let b = e.type === "image/png" ? "image/png" : "image/jpeg", L = x.toDataURL(b, t);
+            let L = x.toDataURL("image/jpeg", t);
+            if (L.length > 320000) {
+              L = x.toDataURL("image/jpeg", 0.62);
+            }
             l(L);
           } catch {
             l(s);
@@ -13582,6 +13587,49 @@ Error generating stack: ` + l.message + `
       photos: Array.isArray(a.photos) ? a.photos : e.photos
     };
   }
+  function fmsgaIdbSetPhotos(photos) {
+    try {
+      if (typeof window > "u" || !window.indexedDB) return;
+      let req = window.indexedDB.open("mhk_fmsga_db", 1);
+      req.onupgradeneeded = () => {
+        let db = req.result;
+        if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+      };
+      req.onsuccess = () => {
+        try {
+          let db = req.result;
+          let tx = db.transaction("kv", "readwrite");
+          tx.objectStore("kv").put(photos, "photos");
+        } catch {}
+      };
+    } catch {}
+  }
+  function fmsgaIdbGetPhotos() {
+    return new Promise((resolve) => {
+      try {
+        if (typeof window > "u" || !window.indexedDB) return resolve(null);
+        let req = window.indexedDB.open("mhk_fmsga_db", 1);
+        req.onupgradeneeded = () => {
+          let db = req.result;
+          if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+        };
+        req.onerror = () => resolve(null);
+        req.onsuccess = () => {
+          try {
+            let db = req.result;
+            let tx = db.transaction("kv", "readonly");
+            let getReq = tx.objectStore("kv").get("photos");
+            getReq.onsuccess = () => resolve(Array.isArray(getReq.result) ? getReq.result : null);
+            getReq.onerror = () => resolve(null);
+          } catch {
+            resolve(null);
+          }
+        };
+      } catch {
+        resolve(null);
+      }
+    });
+  }
   function nb(e) {
     let a = {
       portals: e.portals.map((t) => ({
@@ -13601,12 +13649,19 @@ Error generating stack: ` + l.message + `
       photos: e.photos,
       updatedAt: (/* @__PURE__ */ new Date()).toISOString()
     };
+    fmsgaIdbSetPhotos(e.photos);
     try {
       typeof window < "u" && window.localStorage && window.localStorage.setItem(
         Zx,
         JSON.stringify(a)
       );
     } catch {
+      try {
+        if (typeof window < "u" && window.localStorage) {
+          let lite = { ...a, photos: (e.photos || []).filter((p) => !String(p.imageUrl || "").startsWith("data:image/")) };
+          window.localStorage.setItem(Zx, JSON.stringify(lite));
+        }
+      } catch {}
     }
     return a;
   }
@@ -19471,6 +19526,22 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
       return () => {
         window.removeEventListener("fmsga-install-available", onAvail);
         window.removeEventListener("fmsga-app-installed", onInst);
+      };
+    }, []);
+    (0, ee.useEffect)(() => {
+      if (kt()) return;
+      let cancelled = !1;
+      fmsgaIdbGetPhotos().then((idbPhotos) => {
+        if (cancelled || !Array.isArray(idbPhotos) || idbPhotos.length === 0) return;
+        v((cur) => {
+          if (idbPhotos.length > cur.length || idbPhotos.some((p) => !cur.some((c) => c.id === p.id))) {
+            return idbPhotos;
+          }
+          return cur;
+        });
+      });
+      return () => {
+        cancelled = !0;
       };
     }, []);
     (0, ee.useEffect)(() => {
