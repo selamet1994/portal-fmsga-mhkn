@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fmsga-portal-v1';
+const CACHE_NAME = 'fmsga-portal-v2';
 const APP_SHELL_URLS = [
   './',
   './index.html',
