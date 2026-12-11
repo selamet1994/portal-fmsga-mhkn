@@ -1,0 +1,43 @@
+name: Deploy to Google Apps Script
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check CLASPRC_JSON secret
+        id: check_secret
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+        run: |
+          if [ -z "$CLASPRC_JSON" ]; then
+            echo "CLASPRC_JSON secret belum diatur di GitHub Repository Secrets. Lewati push ke Apps Script."
+            echo "has_secret=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_secret=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Configure clasp credentials
+        if: steps.check_secret.outputs.has_secret == 'true'
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+        run: printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
+
+      - name: Push & Deploy to Google Apps Script
+        if: steps.check_secret.outputs.has_secret == 'true'
+        run: |
+          npx --yes @google/clasp push --force
+          npx --yes @google/clasp deploy --description "Auto-deploy from GitHub main (${{ github.sha }})"
