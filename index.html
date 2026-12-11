@@ -14534,8 +14534,39 @@ Error generating stack: ` + l.message + `
   var Ye = q(Ge(), 1);
 
   // src/utils/appsScriptBridge.ts
+  var FMSGA_GAS_API_STORAGE_KEY = "mhk_fmsga_gas_api_url";
+  function fmsgaGetGasApiUrl() {
+    try {
+      if (typeof window > "u") return "";
+      let qs = new URLSearchParams(window.location.search || "").get("gasApi");
+      if (qs && qs.trim().startsWith("https://script.google.com/")) {
+        let clean = qs.trim();
+        try {
+          window.localStorage?.setItem(FMSGA_GAS_API_STORAGE_KEY, clean);
+        } catch {}
+        return clean;
+      }
+      return (window.localStorage?.getItem(FMSGA_GAS_API_STORAGE_KEY) || "").trim();
+    } catch {
+      return "";
+    }
+  }
+  function fmsgaSetGasApiUrl(url) {
+    try {
+      if (typeof window > "u" || !window.localStorage) return;
+      let clean = String(url || "").trim();
+      if (clean) {
+        window.localStorage.setItem(FMSGA_GAS_API_STORAGE_KEY, clean);
+      } else {
+        window.localStorage.removeItem(FMSGA_GAS_API_STORAGE_KEY);
+      }
+    } catch {}
+  }
   function kt() {
     return typeof window < "u" && !!window.google?.script?.run;
+  }
+  function fmsgaHasRemoteSync() {
+    return kt() || !!fmsgaGetGasApiUrl();
   }
   function Wc(e) {
     let a = e.trim();
@@ -14555,55 +14586,107 @@ Error generating stack: ` + l.message + `
       return l(u), !0;
     }
   }
-  function $c(e) {
-    return kt() ? new Promise((a) => {
-      Ri(
-        "saveFmsgaDashboardState",
-        [JSON.stringify(e)],
-        (l) => {
-          a(l && typeof l == "object" ? l : { ok: !0 });
-        },
-        (l) => {
-          let u = l instanceof Error ? l.message : typeof l == "string" ? l : "Gagal menyimpan data ke Spreadsheet Google Drive.";
-          a({ ok: !1, error: u });
-        }
-      ) || a({
-        ok: !1,
-        error: "Fungsi saveFmsgaDashboardState tidak ditemukan di Code.gs."
+  async function $c(e) {
+    if (kt()) {
+      return new Promise((a) => {
+        Ri(
+          "saveFmsgaDashboardState",
+          [JSON.stringify(e)],
+          (l) => {
+            a(l && typeof l == "object" ? l : { ok: !0 });
+          },
+          (l) => {
+            let u = l instanceof Error ? l.message : typeof l == "string" ? l : "Gagal menyimpan data ke Spreadsheet Google Drive.";
+            a({ ok: !1, error: u });
+          }
+        ) || a({
+          ok: !1,
+          error: "Fungsi saveFmsgaDashboardState tidak ditemukan di Code.gs."
+        });
       });
-    }) : Promise.resolve(null);
+    }
+    let apiUrl = fmsgaGetGasApiUrl();
+    if (!apiUrl) return null;
+    try {
+      let res = await fetch(apiUrl, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "saveState", state: JSON.stringify(e) })
+      });
+      let data = await res.json();
+      return data && typeof data == "object" ? data : { ok: !0 };
+    } catch (err) {
+      return {
+        ok: !1,
+        error: err instanceof Error ? err.message : "Gagal menyinkronkan ke Web App Apps Script."
+      };
+    }
   }
-  function xb() {
-    return new Promise((e) => {
-      Ri(
-        "getFmsgaDashboardState",
-        [],
-        (t) => {
-          if (typeof t == "string" && t.trim().length > 0)
-            try {
-              e(JSON.parse(t));
-              return;
-            } catch {
-              e(null);
-              return;
-            }
-          e(null);
-        },
-        () => e(null)
-      ) || e(null);
-    });
+  async function xb() {
+    if (kt()) {
+      return new Promise((e) => {
+        Ri(
+          "getFmsgaDashboardState",
+          [],
+          (t) => {
+            if (typeof t == "string" && t.trim().length > 0)
+              try {
+                e(JSON.parse(t));
+                return;
+              } catch {
+                e(null);
+                return;
+              }
+            e(null);
+          },
+          () => e(null)
+        ) || e(null);
+      });
+    }
+    let apiUrl = fmsgaGetGasApiUrl();
+    if (!apiUrl) return null;
+    try {
+      let sep = apiUrl.includes("?") ? "&" : "?";
+      let res = await fetch(`${apiUrl}${sep}action=state&t=${Date.now()}`, {
+        method: "GET",
+        redirect: "follow"
+      });
+      let data = await res.json();
+      if (data && typeof data.state == "string" && data.state.trim().length > 0) {
+        return JSON.parse(data.state);
+      }
+      return null;
+    } catch {
+      return null;
+    }
   }
-  function Oi() {
-    return kt() ? new Promise((e) => {
-      Ri(
-        "getFmsgaSpreadsheetInfo",
-        [],
-        (t) => {
-          e(t && typeof t == "object" ? t : null);
-        },
-        () => e(null)
-      ) || e(null);
-    }) : Promise.resolve(null);
+  async function Oi() {
+    if (kt()) {
+      return new Promise((e) => {
+        Ri(
+          "getFmsgaSpreadsheetInfo",
+          [],
+          (t) => {
+            e(t && typeof t == "object" ? t : null);
+          },
+          () => e(null)
+        ) || e(null);
+      });
+    }
+    let apiUrl = fmsgaGetGasApiUrl();
+    if (!apiUrl) return null;
+    try {
+      let sep = apiUrl.includes("?") ? "&" : "?";
+      let res = await fetch(`${apiUrl}${sep}action=info&t=${Date.now()}`, {
+        method: "GET",
+        redirect: "follow"
+      });
+      let data = await res.json();
+      return data && typeof data == "object" ? data : null;
+    } catch {
+      return null;
+    }
   }
   function bb(e) {
     return new Promise((a, t) => {
@@ -14635,7 +14718,19 @@ const CUSTOM_SPREADSHEET_ID = '${Wc(e)}';
 const JSON_STORE_SHEET = '_FMSGA_JSON_STORE';
 const CHUNK_SIZE = 40000;
 
-function doGet() {
+function doGet(e) {
+  const action = e && e.parameter && e.parameter.action;
+  if (action === 'state') {
+    return ContentService.createTextOutput(JSON.stringify({
+      ok: true,
+      state: getFmsgaDashboardState() || '',
+      info: getFmsgaSpreadsheetInfo()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+  if (action === 'info') {
+    return ContentService.createTextOutput(JSON.stringify(getFmsgaSpreadsheetInfo()))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
   const candidates = ['Index', 'index', 'Index.html', 'index.html'];
   for (let i = 0; i < candidates.length; i++) {
     try {
@@ -14653,6 +14748,22 @@ function doGet() {
       '<p>Pastikan di editor Google Apps Script terdapat file HTML bernama <b>Index</b> (Index.html) atau <b>index</b> (index.html) berisi bundel dari modal Deploy Apps Script.</p>' +
     '</div>'
   ).setTitle('Portal FMSGA — Setup Diperlukan');
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '';
+    const payload = raw ? JSON.parse(raw) : (e && e.parameter ? e.parameter : {});
+    const stateStr = typeof payload.state === 'string' ? payload.state : JSON.stringify(payload.state || '');
+    const result = saveFmsgaDashboardState(stateStr);
+    return ContentService.createTextOutput(JSON.stringify(result))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      ok: false,
+      error: err && err.message ? err.message : String(err)
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
 }
 
 function getBmkgWeather(adm4) {
@@ -14995,7 +15106,7 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
       }
     }), [g, p] = (0, Ye.useState)(
       t ?? null
-    ), [h, v] = (0, Ye.useState)(!1), T = kt();
+    ), [h, v] = (0, Ye.useState)(!1), T = fmsgaHasRemoteSync(), [gasApiInput, setGasApiInput] = (0, Ye.useState)(() => fmsgaGetGasApiUrl()), [gasApiMsg, setGasApiMsg] = (0, Ye.useState)(null);
     (0, Ye.useEffect)(() => {
       t && p(t);
     }, [t]), (0, Ye.useEffect)(() => {
@@ -15209,6 +15320,52 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
                 " ",
                 "lalu buka ulang tautan Web App."
               ] })
+            ] }),
+            /* @__PURE__ */ (0, O.jsxs)("div", { className: "rounded-lg border border-sky-200 dark:border-sky-800/70 bg-sky-50/70 dark:bg-sky-950/30 p-3.5 space-y-2", children: [
+              /* @__PURE__ */ (0, O.jsx)(
+                "label",
+                {
+                  htmlFor: "gas-api-url-input",
+                  className: "block text-xs font-semibold text-slate-800 dark:text-slate-100",
+                  children: "URL Web App Apps Script (Sinkronisasi Lintas Perangkat fmsga.is-cool.dev)"
+                }
+              ),
+              /* @__PURE__ */ (0, O.jsxs)("div", { className: "flex flex-col sm:flex-row gap-2", children: [
+                /* @__PURE__ */ (0, O.jsx)(
+                  "input",
+                  {
+                    id: "gas-api-url-input",
+                    type: "url",
+                    value: gasApiInput,
+                    onChange: (be) => {
+                      setGasApiInput(be.target.value);
+                      setGasApiMsg(null);
+                    },
+                    placeholder: "https://script.google.com/macros/s/.../exec",
+                    className: "h-9 flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 font-mono text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-[#00549F] focus:outline-none"
+                  }
+                ),
+                /* @__PURE__ */ (0, O.jsx)(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: async () => {
+                      fmsgaSetGasApiUrl(gasApiInput);
+                      if (gasApiInput.trim()) {
+                        setGasApiMsg("Menyimpan URL & menyinkronkan ke Spreadsheet...");
+                        await V();
+                        setGasApiMsg("URL Web App tersimpan! Data & foto sekarang tersinkron ke Google Spreadsheet.");
+                      } else {
+                        setGasApiMsg("URL Web App dihapus (mode lokal browser).");
+                      }
+                    },
+                    className: "inline-flex h-9 shrink-0 items-center justify-center rounded-lg bg-[#00549F] px-3.5 text-xs font-semibold text-white hover:bg-[#00407A] whitespace-nowrap",
+                    children: "Simpan URL & Sinkronkan"
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ (0, O.jsx)("p", { className: "text-[11px] text-slate-600 dark:text-slate-300", children: "Tempel URL Web App (/exec) dari hasil Deploy Code.gs di atas (akses: Siapa saja / Anyone). Atau bagikan link: https://fmsga.is-cool.dev/?gasApi=URL_ANDA" }),
+              gasApiMsg && /* @__PURE__ */ (0, O.jsx)("p", { className: "text-[11px] font-medium text-[#007A3D] dark:text-emerald-300", children: gasApiMsg })
             ] }),
             /* @__PURE__ */ (0, O.jsxs)("div", { className: "rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 space-y-2", children: [
               /* @__PURE__ */ (0, O.jsx)(
@@ -19551,7 +19708,7 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
       } catch {
       }
     }, [a]), (0, ee.useEffect)(() => {
-      if (!kt()) return;
+      if (!fmsgaHasRemoteSync()) return;
       let C = !1;
       return xb().then((U) => {
         if (!C) {
@@ -19595,7 +19752,7 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
     );
     (0, ee.useEffect)(() => {
       let C = Su();
-      if (!kt() || !Hl.current)
+      if (!fmsgaHasRemoteSync() || !Hl.current)
         return;
       let U = window.setTimeout(() => {
         $c(C).then((E) => {
