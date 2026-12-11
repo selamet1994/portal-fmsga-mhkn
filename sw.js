@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fmsga-portal-v8';
+const CACHE_NAME = 'fmsga-portal-v9';
 const APP_SHELL_URLS = [
   './',
   './index.html',
@@ -39,10 +39,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigation so updates land immediately
+  // Network-first with no-cache for HTML navigation so GitHub Pages updates land immediately
   if (request.mode === 'navigate' || request.destination === 'document') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();

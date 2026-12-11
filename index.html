@@ -19888,7 +19888,7 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
     );
     (0, ee.useEffect)(() => {
       let C = Su();
-      if (!fmsgaHasRemoteSync() || !Hl.current)
+      if (!fmsgaHasRemoteSync() || !Hl.current || !V)
         return;
       let U = window.setTimeout(() => {
         $c(C).then((E) => {
@@ -19896,7 +19896,7 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
         });
       }, 500);
       return () => window.clearTimeout(U);
-    }, [Su]);
+    }, [Su, V]);
     let _l = (0, ee.useCallback)(async () => {
       let C = Su(), U = await $c(C);
       return U && vu(U), U;
