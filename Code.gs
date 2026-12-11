@@ -12,17 +12,95 @@
 
 const PROP_FMSGA_STATE = 'MHK_FMSGA_DASHBOARD_STATE_V2';
 const PROP_SPREADSHEET_ID = 'MHK_FMSGA_SPREADSHEET_ID';
+const PROP_ADMIN_PASSCODE = 'MHK_FMSGA_ADMIN_PASSCODE';
+const DEFAULT_ADMIN_PASSCODE = 'FMSGA2026';
 const SPREADSHEET_NAME = 'Database Portal FMSGA - Mayapada Hospital Kuningan';
+const DRIVE_PHOTO_FOLDER_NAME = 'Galeri Foto FMSGA - Mayapada Hospital Kuningan';
 const CUSTOM_SPREADSHEET_ID = '';
 const JSON_STORE_SHEET = '_FMSGA_JSON_STORE';
 const CHUNK_SIZE = 40000;
+
+function getAdminPasscode_() {
+  const props = PropertiesService.getScriptProperties();
+  const saved = props.getProperty(PROP_ADMIN_PASSCODE);
+  if (saved && saved.trim().length >= 4) {
+    return saved.trim();
+  }
+  return DEFAULT_ADMIN_PASSCODE;
+}
+
+function verifyAdminPasscode_(passcode) {
+  const input = String(passcode || '').trim();
+  return input.length > 0 && input === getAdminPasscode_();
+}
+
+function maskPasscodeInState_(rawJson) {
+  if (!rawJson) return '';
+  try {
+    const parsed = JSON.parse(rawJson);
+    if (parsed && parsed.webConfig && typeof parsed.webConfig === 'object') {
+      parsed.webConfig.adminPasscode = '';
+    }
+    return JSON.stringify(parsed);
+  } catch (err) {
+    return rawJson;
+  }
+}
+
+function getOrCreatePhotoFolder_() {
+  const folders = DriveApp.getFoldersByName(DRIVE_PHOTO_FOLDER_NAME);
+  while (folders.hasNext()) {
+    const folder = folders.next();
+    if (!folder.isTrashed()) {
+      return folder;
+    }
+  }
+  return DriveApp.createFolder(DRIVE_PHOTO_FOLDER_NAME);
+}
+
+function saveBase64PhotosToDrive_(parsed) {
+  if (!parsed || !Array.isArray(parsed.photos)) return false;
+  let changed = false;
+  let folder = null;
+
+  for (let i = 0; i < parsed.photos.length; i++) {
+    const item = parsed.photos[i];
+    if (!item || typeof item.imageUrl !== 'string') continue;
+    if (item.imageUrl.indexOf('data:image/') !== 0) continue;
+
+    const match = item.imageUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+    if (!match) continue;
+
+    try {
+      if (!folder) folder = getOrCreatePhotoFolder_();
+      const mime = match[1];
+      const bytes = Utilities.base64Decode(match[2]);
+      const ext = mime === 'image/png' ? 'png' : (mime === 'image/webp' ? 'webp' : 'jpg');
+      const safeId = String(item.id || ('FOT-' + Date.now() + '-' + i)).replace(/[^a-zA-Z0-9_-]/g, '');
+      const safeDiv = String(item.division || 'FMSGA').replace(/[^a-zA-Z0-9_-]/g, '');
+      const fileName = safeDiv + '_' + safeId + '.' + ext;
+      const blob = Utilities.newBlob(bytes, mime, fileName);
+      const file = folder.createFile(blob);
+      try {
+        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      } catch (shareErr) {
+        // Abaikan jika domain membatasi sharing publik
+      }
+      item.imageUrl = 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w1200';
+      changed = true;
+    } catch (uploadErr) {
+      // Jika gagal upload ke Drive, pertahankan URL sebelumnya agar tidak hilang
+    }
+  }
+  return changed;
+}
 
 function doGet(e) {
   const action = e && e.parameter && e.parameter.action;
   if (action === 'state') {
     return ContentService.createTextOutput(JSON.stringify({
       ok: true,
-      state: getFmsgaDashboardState() || '',
+      state: maskPasscodeInState_(getFmsgaDashboardState() || ''),
       info: getFmsgaSpreadsheetInfo()
     })).setMimeType(ContentService.MimeType.JSON);
   }
@@ -53,6 +131,23 @@ function doPost(e) {
   try {
     const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '';
     const payload = raw ? JSON.parse(raw) : (e && e.parameter ? e.parameter : {});
+    const action = payload && payload.action ? String(payload.action) : 'saveState';
+
+    if (action === 'verifyAdmin') {
+      const valid = verifyAdminPasscode_(payload.passcode);
+      return ContentService.createTextOutput(JSON.stringify({
+        ok: valid,
+        error: valid ? null : 'Kode akses admin tidak sesuai (ditolak server).'
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (!verifyAdminPasscode_(payload.passcode)) {
+      return ContentService.createTextOutput(JSON.stringify({
+        ok: false,
+        error: 'Otorisasi admin ditolak oleh server Apps Script. Silakan login ulang sebagai Admin.'
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
     const stateStr = typeof payload.state === 'string' ? payload.state : JSON.stringify(payload.state || '');
     const result = saveFmsgaDashboardState(stateStr);
     return ContentService.createTextOutput(JSON.stringify(result))
@@ -141,14 +236,21 @@ function saveFmsgaDashboardState(stateJson) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
+    if (parsed.webConfig && typeof parsed.webConfig.adminPasscode === 'string' && parsed.webConfig.adminPasscode.trim().length >= 4) {
+      PropertiesService.getScriptProperties().setProperty(PROP_ADMIN_PASSCODE, parsed.webConfig.adminPasscode.trim());
+    }
+
+    const driveChanged = saveBase64PhotosToDrive_(parsed);
+    const finalJson = driveChanged ? JSON.stringify(parsed) : String(stateJson);
+
     const ss = getOrCreateFmsgaSpreadsheet_();
     const nowIso = new Date().toISOString();
 
-    writeChunkedJsonStore_(ss, String(stateJson), nowIso);
+    writeChunkedJsonStore_(ss, finalJson, nowIso);
     syncReadableSheets_(ss, parsed);
 
-    if (String(stateJson).length < 8500) {
-      PropertiesService.getScriptProperties().setProperty(PROP_FMSGA_STATE, String(stateJson));
+    if (finalJson.length < 8500) {
+      PropertiesService.getScriptProperties().setProperty(PROP_FMSGA_STATE, finalJson);
     }
 
     return {
@@ -157,7 +259,8 @@ function saveFmsgaDashboardState(stateJson) {
       spreadsheetId: ss.getId(),
       spreadsheetUrl: ss.getUrl(),
       spreadsheetName: ss.getName(),
-      mode: 'spreadsheet'
+      mode: 'spreadsheet',
+      photos: Array.isArray(parsed.photos) ? parsed.photos : undefined
     };
   } catch (err) {
     return {

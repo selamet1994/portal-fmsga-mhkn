@@ -14193,7 +14193,7 @@ Error generating stack: ` + l.message + `
     onSuccess: a,
     onClose: t
   }) {
-    let [l, u] = (0, Jc.useState)(""), [o, s] = (0, Jc.useState)(null);
+    let [l, u] = (0, Jc.useState)(""), [o, s] = (0, Jc.useState)(null), [verifying, setVerifying] = (0, Jc.useState)(!1);
     return /* @__PURE__ */ (0, Ae.jsx)(
       "div",
       {
@@ -14228,12 +14228,32 @@ Error generating stack: ` + l.message + `
               }
             )
           ] }),
-          /* @__PURE__ */ (0, Ae.jsxs)("form", { onSubmit: (d) => {
-            if (d.preventDefault(), !ab(l, e)) {
+          /* @__PURE__ */ (0, Ae.jsxs)("form", { onSubmit: async (d) => {
+            d.preventDefault();
+            s(null);
+            let trimmed = l.trim();
+            if (!trimmed) {
+              s("Kode akses admin wajib diisi.");
+              return;
+            }
+            if (fmsgaHasRemoteSync() && !kt()) {
+              setVerifying(!0);
+              let remoteRes = await fmsgaVerifyAdminRemote(trimmed);
+              setVerifying(!1);
+              if (remoteRes && typeof remoteRes.ok == "boolean") {
+                if (!remoteRes.ok) {
+                  s(remoteRes.error || "Kode akses admin tidak sesuai. Periksa kembali PIN Anda.");
+                  return;
+                }
+                a(trimmed), t();
+                return;
+              }
+            }
+            if (!ab(trimmed, e || lC)) {
               s("Kode akses admin tidak sesuai. Periksa kembali PIN Anda.");
               return;
             }
-            a(), t();
+            a(trimmed), t();
           }, className: "space-y-4 p-5", children: [
             o && /* @__PURE__ */ (0, Ae.jsx)(
               "div",
@@ -14722,7 +14742,26 @@ Error generating stack: ` + l.message + `
       return l(u), !0;
     }
   }
-  async function $c(e) {
+  async function fmsgaVerifyAdminRemote(passcode) {
+    let apiUrl = fmsgaGetGasApiUrl();
+    if (!apiUrl || kt()) return null;
+    try {
+      let res = await fetch(apiUrl, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "verifyAdmin", passcode: String(passcode || "").trim() })
+      });
+      let data = await res.json();
+      if (data && typeof data.ok == "boolean") {
+        return data;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+  async function $c(e, passcode) {
     if (kt()) {
       return new Promise((a) => {
         Ri(
@@ -14748,7 +14787,11 @@ Error generating stack: ` + l.message + `
         method: "POST",
         redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "saveState", state: JSON.stringify(e) })
+        body: JSON.stringify({
+          action: "saveState",
+          passcode: String(passcode || "").trim(),
+          state: JSON.stringify(e)
+        })
       });
       let data = await res.json();
       return data && typeof data == "object" ? data : { ok: !0 };
@@ -14849,17 +14892,95 @@ Error generating stack: ` + l.message + `
 
 const PROP_FMSGA_STATE = 'MHK_FMSGA_DASHBOARD_STATE_V2';
 const PROP_SPREADSHEET_ID = 'MHK_FMSGA_SPREADSHEET_ID';
+const PROP_ADMIN_PASSCODE = 'MHK_FMSGA_ADMIN_PASSCODE';
+const DEFAULT_ADMIN_PASSCODE = 'FMSGA2026';
 const SPREADSHEET_NAME = 'Database Portal FMSGA - Mayapada Hospital Kuningan';
+const DRIVE_PHOTO_FOLDER_NAME = 'Galeri Foto FMSGA - Mayapada Hospital Kuningan';
 const CUSTOM_SPREADSHEET_ID = '${Wc(e)}';
 const JSON_STORE_SHEET = '_FMSGA_JSON_STORE';
 const CHUNK_SIZE = 40000;
+
+function getAdminPasscode_() {
+  const props = PropertiesService.getScriptProperties();
+  const saved = props.getProperty(PROP_ADMIN_PASSCODE);
+  if (saved && saved.trim().length >= 4) {
+    return saved.trim();
+  }
+  return DEFAULT_ADMIN_PASSCODE;
+}
+
+function verifyAdminPasscode_(passcode) {
+  const input = String(passcode || '').trim();
+  return input.length > 0 && input === getAdminPasscode_();
+}
+
+function maskPasscodeInState_(rawJson) {
+  if (!rawJson) return '';
+  try {
+    const parsed = JSON.parse(rawJson);
+    if (parsed && parsed.webConfig && typeof parsed.webConfig === 'object') {
+      parsed.webConfig.adminPasscode = '';
+    }
+    return JSON.stringify(parsed);
+  } catch (err) {
+    return rawJson;
+  }
+}
+
+function getOrCreatePhotoFolder_() {
+  const folders = DriveApp.getFoldersByName(DRIVE_PHOTO_FOLDER_NAME);
+  while (folders.hasNext()) {
+    const folder = folders.next();
+    if (!folder.isTrashed()) {
+      return folder;
+    }
+  }
+  return DriveApp.createFolder(DRIVE_PHOTO_FOLDER_NAME);
+}
+
+function saveBase64PhotosToDrive_(parsed) {
+  if (!parsed || !Array.isArray(parsed.photos)) return false;
+  let changed = false;
+  let folder = null;
+
+  for (let i = 0; i < parsed.photos.length; i++) {
+    const item = parsed.photos[i];
+    if (!item || typeof item.imageUrl !== 'string') continue;
+    if (item.imageUrl.indexOf('data:image/') !== 0) continue;
+
+    const match = item.imageUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+    if (!match) continue;
+
+    try {
+      if (!folder) folder = getOrCreatePhotoFolder_();
+      const mime = match[1];
+      const bytes = Utilities.base64Decode(match[2]);
+      const ext = mime === 'image/png' ? 'png' : (mime === 'image/webp' ? 'webp' : 'jpg');
+      const safeId = String(item.id || ('FOT-' + Date.now() + '-' + i)).replace(/[^a-zA-Z0-9_-]/g, '');
+      const safeDiv = String(item.division || 'FMSGA').replace(/[^a-zA-Z0-9_-]/g, '');
+      const fileName = safeDiv + '_' + safeId + '.' + ext;
+      const blob = Utilities.newBlob(bytes, mime, fileName);
+      const file = folder.createFile(blob);
+      try {
+        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      } catch (shareErr) {
+        // Abaikan jika domain membatasi sharing publik
+      }
+      item.imageUrl = 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w1200';
+      changed = true;
+    } catch (uploadErr) {
+      // Jika gagal upload ke Drive, pertahankan URL sebelumnya agar tidak hilang
+    }
+  }
+  return changed;
+}
 
 function doGet(e) {
   const action = e && e.parameter && e.parameter.action;
   if (action === 'state') {
     return ContentService.createTextOutput(JSON.stringify({
       ok: true,
-      state: getFmsgaDashboardState() || '',
+      state: maskPasscodeInState_(getFmsgaDashboardState() || ''),
       info: getFmsgaSpreadsheetInfo()
     })).setMimeType(ContentService.MimeType.JSON);
   }
@@ -14890,6 +15011,23 @@ function doPost(e) {
   try {
     const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '';
     const payload = raw ? JSON.parse(raw) : (e && e.parameter ? e.parameter : {});
+    const action = payload && payload.action ? String(payload.action) : 'saveState';
+
+    if (action === 'verifyAdmin') {
+      const valid = verifyAdminPasscode_(payload.passcode);
+      return ContentService.createTextOutput(JSON.stringify({
+        ok: valid,
+        error: valid ? null : 'Kode akses admin tidak sesuai (ditolak server).'
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (!verifyAdminPasscode_(payload.passcode)) {
+      return ContentService.createTextOutput(JSON.stringify({
+        ok: false,
+        error: 'Otorisasi admin ditolak oleh server Apps Script. Silakan login ulang sebagai Admin.'
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
     const stateStr = typeof payload.state === 'string' ? payload.state : JSON.stringify(payload.state || '');
     const result = saveFmsgaDashboardState(stateStr);
     return ContentService.createTextOutput(JSON.stringify(result))
@@ -14978,14 +15116,21 @@ function saveFmsgaDashboardState(stateJson) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
+    if (parsed.webConfig && typeof parsed.webConfig.adminPasscode === 'string' && parsed.webConfig.adminPasscode.trim().length >= 4) {
+      PropertiesService.getScriptProperties().setProperty(PROP_ADMIN_PASSCODE, parsed.webConfig.adminPasscode.trim());
+    }
+
+    const driveChanged = saveBase64PhotosToDrive_(parsed);
+    const finalJson = driveChanged ? JSON.stringify(parsed) : String(stateJson);
+
     const ss = getOrCreateFmsgaSpreadsheet_();
     const nowIso = new Date().toISOString();
 
-    writeChunkedJsonStore_(ss, String(stateJson), nowIso);
+    writeChunkedJsonStore_(ss, finalJson, nowIso);
     syncReadableSheets_(ss, parsed);
 
-    if (String(stateJson).length < 8500) {
-      PropertiesService.getScriptProperties().setProperty(PROP_FMSGA_STATE, String(stateJson));
+    if (finalJson.length < 8500) {
+      PropertiesService.getScriptProperties().setProperty(PROP_FMSGA_STATE, finalJson);
     }
 
     return {
@@ -14994,7 +15139,8 @@ function saveFmsgaDashboardState(stateJson) {
       spreadsheetId: ss.getId(),
       spreadsheetUrl: ss.getUrl(),
       spreadsheetName: ss.getName(),
-      mode: 'spreadsheet'
+      mode: 'spreadsheet',
+      photos: Array.isArray(parsed.photos) ? parsed.photos : undefined
     };
   } catch (err) {
     return {
@@ -19772,6 +19918,10 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
     ), [$, Q] = (0, ee.useState)(""), [V, ta] = (0, ee.useState)(!1), [be, Be] = (0, ee.useState)(!1), [sa, Pa] = (0, ee.useState)(!1), [Mo, bu] = (0, ee.useState)(!1), [Do, Eo] = (0, ee.useState)(!1), [Pl, Ul] = (0, ee.useState)(null), [Fl, vu] = (0, ee.useState)(
       null
     ), Hl = (0, ee.useRef)(!kt());
+    let [adminPasscodeSession, setAdminPasscodeSession] = (0, ee.useState)("");
+    let [syncPhase, setSyncPhase] = (0, ee.useState)("idle");
+    let [syncErrorText, setSyncErrorText] = (0, ee.useState)(null);
+    let skipNextRemoteSaveRef = (0, ee.useRef)(!1);
     let [opsBannerDismissed, setOpsBannerDismissed] = (0, ee.useState)(() => {
       try {
         return typeof window < "u" && window.sessionStorage ? window.sessionStorage.getItem("mhk_fmsga_ops_banner_dismissed") === "1" : !1;
@@ -19851,6 +20001,7 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
           if (U) {
             let E = Zc(_b, U);
             u(E.portals), s(E.webConfig), d(E.indicators), f(E.staffMembers), n(E.shiftDefinitions), L(E.teamTypes), S(E.schedules), p(E.programs), v(E.photos);
+            setSyncPhase("synced");
           }
           Hl.current = !0;
         }
@@ -19888,19 +20039,52 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
     );
     (0, ee.useEffect)(() => {
       let C = Su();
+      if (skipNextRemoteSaveRef.current) {
+        skipNextRemoteSaveRef.current = !1;
+        return;
+      }
       if (!fmsgaHasRemoteSync() || !Hl.current || !V)
         return;
+      setSyncPhase("saving");
+      setSyncErrorText(null);
       let U = window.setTimeout(() => {
-        $c(C).then((E) => {
-          E && vu(E);
+        $c(C, adminPasscodeSession || o.adminPasscode || lC).then((E) => {
+          if (!E) return;
+          vu(E);
+          if (E.ok === !1) {
+            setSyncPhase("error");
+            setSyncErrorText(E.error || "Gagal menyimpan ke Google Spreadsheet.");
+          } else {
+            setSyncPhase("synced");
+            if (Array.isArray(E.photos) && E.photos.some((p, i) => h[i] && p.imageUrl !== h[i].imageUrl)) {
+              skipNextRemoteSaveRef.current = !0;
+              v(E.photos);
+            }
+          }
         });
       }, 500);
       return () => window.clearTimeout(U);
-    }, [Su, V]);
+    }, [Su, V, adminPasscodeSession]);
     let _l = (0, ee.useCallback)(async () => {
-      let C = Su(), U = await $c(C);
-      return U && vu(U), U;
-    }, [Su]), Ro = (C) => {
+      let C = Su();
+      setSyncPhase("saving");
+      setSyncErrorText(null);
+      let U = await $c(C, adminPasscodeSession || o.adminPasscode || lC);
+      if (U) {
+        vu(U);
+        if (U.ok === !1) {
+          setSyncPhase("error");
+          setSyncErrorText(U.error || "Gagal menyinkronkan ke Google Spreadsheet.");
+        } else {
+          setSyncPhase("synced");
+          if (Array.isArray(U.photos) && U.photos.some((p, i) => h[i] && p.imageUrl !== h[i].imageUrl)) {
+            skipNextRemoteSaveRef.current = !0;
+            v(U.photos);
+          }
+        }
+      }
+      return U;
+    }, [Su, adminPasscodeSession, o.adminPasscode, h]), Ro = (C) => {
       H(C), P(C === "OVERVIEW" ? "ALL" : C);
     }, zl = (C) => {
       P(C), H(C === "ALL" ? "OVERVIEW" : C);
@@ -20119,6 +20303,31 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
                   ] })
                 ] }),
                 /* @__PURE__ */ (0, Y.jsxs)("div", { className: "flex flex-wrap items-center gap-2 shrink-0", children: [
+                  fmsgaHasRemoteSync() && /* @__PURE__ */ (0, Y.jsxs)(
+                    "span",
+                    {
+                      "data-testid": "admin-sync-status",
+                      title: syncErrorText || void 0,
+                      className: `inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold ${syncPhase === "error" ? "border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300" : syncPhase === "saving" ? "border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300" : "border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-800 text-[#007A3D] dark:text-emerald-300"}`,
+                      children: [
+                        /* @__PURE__ */ (0, Y.jsx)("span", { className: `h-2 w-2 rounded-full ${syncPhase === "error" ? "bg-red-600" : syncPhase === "saving" ? "bg-amber-500 animate-pulse" : "bg-emerald-500"}`, "aria-hidden": "true" }),
+                        /* @__PURE__ */ (0, Y.jsx)("span", { children: syncPhase === "saving" ? "Menyimpan ke Cloud..." : syncPhase === "error" ? "Gagal Sync Cloud" : Fl?.updatedAt ? `Tersinkron ${new Date(Fl.updatedAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}` : "Cloud Sync Siap" })
+                      ]
+                    }
+                  ),
+                  fmsgaHasRemoteSync() && /* @__PURE__ */ (0, Y.jsxs)(
+                    "button",
+                    {
+                      type: "button",
+                      onClick: _l,
+                      disabled: syncPhase === "saving",
+                      "data-testid": "admin-sync-now-btn",
+                      className: "inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-400/60 dark:border-emerald-700 bg-white dark:bg-slate-800 px-3 text-xs font-semibold text-[#007A3D] dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-slate-700 disabled:opacity-60",
+                      children: [
+                        /* @__PURE__ */ (0, Y.jsx)("span", { children: syncPhase === "saving" ? "Menyinkronkan..." : "Sinkronkan Sekarang" })
+                      ]
+                    }
+                  ),
                   Fl?.spreadsheetUrl && /* @__PURE__ */ (0, Y.jsxs)(
                     "a",
                     {
@@ -20335,7 +20544,10 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
         gb,
         {
           expectedPasscode: o.adminPasscode,
-          onSuccess: () => ta(!0),
+          onSuccess: (code) => {
+            setAdminPasscodeSession(code || o.adminPasscode || lC);
+            ta(!0);
+          },
           onClose: () => Be(!1)
         }
       ),
