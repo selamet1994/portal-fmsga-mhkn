@@ -4,6 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mayapada Hospital Kuningan — Portal FMSGA (FMS, GA &amp; K3L)</title>
+    <meta name="description" content="Pusat kendali terpadu operasional Facility Management System (FMS), General Affairs (GA), dan K3L Mayapada Hospital Kuningan." />
+    <link rel="canonical" href="https://fmsga.is-cool.dev/" />
+    <meta name="theme-color" content="#00549F" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Portal FMSGA" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://fmsga.is-cool.dev/" />
+    <meta property="og:site_name" content="Portal FMSGA — Mayapada Hospital Kuningan" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content="Mayapada Hospital Kuningan — Portal FMSGA (FMS, GA &amp; K3L)" />
+    <meta property="og:description" content="Pusat kendali terpadu operasional Facility Management System (FMS), General Affairs (GA), dan K3L Mayapada Hospital Kuningan." />
+    <meta property="og:image" content="https://fmsga.is-cool.dev/icon-512.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="Logo Mayapada Hospital Kuningan — Portal FMSGA" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:url" content="https://fmsga.is-cool.dev/" />
+    <meta name="twitter:title" content="Mayapada Hospital Kuningan — Portal FMSGA (FMS, GA &amp; K3L)" />
+    <meta name="twitter:description" content="Pusat kendali terpadu operasional Facility Management System (FMS), General Affairs (GA), dan K3L Mayapada Hospital Kuningan." />
+    <meta name="twitter:image" content="https://fmsga.is-cool.dev/icon-512.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -36,7 +59,25 @@
         } catch (err) {}
       });
     </script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%25%27 stop-color=%27%2300549F%27/%3E%3Cstop offset=%27100%25%27 stop-color=%27%23009B4D%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27url(%23g)%27/%3E%3Cpath d=%27M27 16h10v11h11v10H37v11H27V37H16V27h11V16z%27 fill=%27%23fff%27/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+    <script>
+      window.__FMSGA_INSTALL_PROMPT__ = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__FMSGA_INSTALL_PROMPT__ = e;
+        window.dispatchEvent(new CustomEvent('fmsga-install-available'));
+      });
+      window.addEventListener('appinstalled', function () {
+        window.__FMSGA_INSTALL_PROMPT__ = null;
+        window.dispatchEvent(new CustomEvent('fmsga-app-installed'));
+      });
+      if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+    </script>
 <style id="fmsga-visual-polish">
   @keyframes fmsgaFadeUp {
     from { opacity: 0; transform: translateY(12px); }
@@ -17386,7 +17427,14 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
                     ] })
                   ] }),
                   /* @__PURE__ */ (0, le.jsx)("div", { className: "border-t border-slate-100 dark:border-slate-800 pt-3 text-xs text-slate-500 dark:text-slate-400", children: /* @__PURE__ */ (0, le.jsxs)("div", { className: "flex items-center justify-between gap-2", children: [
-                    /* @__PURE__ */ (0, le.jsx)("span", { className: "truncate font-mono text-[11px] text-slate-400 dark:text-slate-500", children: f.isConfigured ? "Tautan Apps Script terhubung" : "Tautan cepat siap dikonfigurasi" }),
+                    /* @__PURE__ */ (0, le.jsxs)("span", {
+                      "data-testid": `portal-status-${f.code}`,
+                      className: `inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${f.isConfigured ? "border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300" : "border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300"}`,
+                      children: [
+                        /* @__PURE__ */ (0, le.jsx)("span", { className: `h-1.5 w-1.5 rounded-full ${f.isConfigured ? "bg-emerald-500" : "bg-amber-500"}`, "aria-hidden": "true" }),
+                        /* @__PURE__ */ (0, le.jsx)("span", { children: f.isConfigured ? "Tautan Aktif" : "Siap Dikonfigurasi" })
+                      ]
+                    }),
                     o && /* @__PURE__ */ (0, le.jsxs)(
                       "button",
                       {
@@ -18337,7 +18385,7 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
           )
         ] }),
         /* @__PURE__ */ (0, _.jsxs)("nav", { "aria-label": "Navigasi Divisi Operasional", className: "space-y-1", children: [
-          /* @__PURE__ */ (0, _.jsx)("p", { className: "px-3 pb-1.5 text-xs font-medium text-slate-400 dark:text-slate-500", children: "Tampilan Dasbor" }),
+          /* @__PURE__ */ (0, _.jsx)("p", { className: "px-3 pb-1.5 text-xs font-medium text-slate-400 dark:text-slate-500", children: "Tampilan Fokus (Di Sini)" }),
           L.map((g) => {
             let p = g.icon, h = e === g.id;
             return /* @__PURE__ */ (0, _.jsxs)(
@@ -18363,7 +18411,7 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
           })
         ] }),
         /* @__PURE__ */ (0, _.jsxs)("div", { className: "space-y-1 border-t border-slate-100 dark:border-slate-800 pt-5", children: [
-          /* @__PURE__ */ (0, _.jsx)("p", { className: "px-3 pb-1.5 text-xs font-medium text-slate-400 dark:text-slate-500", children: "Navigasi Cepat Sistem" }),
+          /* @__PURE__ */ (0, _.jsx)("p", { className: "px-3 pb-1.5 text-xs font-medium text-slate-400 dark:text-slate-500", children: "Buka Aplikasi Eksternal" }),
           t.map((g) => {
             let p = $1[g.code];
             return /* @__PURE__ */ (0, _.jsxs)(
@@ -19374,6 +19422,55 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
     ), [$, Q] = (0, ee.useState)(""), [V, ta] = (0, ee.useState)(!1), [be, Be] = (0, ee.useState)(!1), [sa, Pa] = (0, ee.useState)(!1), [Mo, bu] = (0, ee.useState)(!1), [Do, Eo] = (0, ee.useState)(!1), [Pl, Ul] = (0, ee.useState)(null), [Fl, vu] = (0, ee.useState)(
       null
     ), Hl = (0, ee.useRef)(!kt());
+    let [opsBannerDismissed, setOpsBannerDismissed] = (0, ee.useState)(() => {
+      try {
+        return typeof window < "u" && window.sessionStorage ? window.sessionStorage.getItem("mhk_fmsga_ops_banner_dismissed") === "1" : !1;
+      } catch {
+        return !1;
+      }
+    });
+    let [emergencyModalOpen, setEmergencyModalOpen] = (0, ee.useState)(!1);
+    let [pwaGuideOpen, setPwaGuideOpen] = (0, ee.useState)(!1);
+    let [pwaInstallPrompt, setPwaInstallPrompt] = (0, ee.useState)(() => typeof window < "u" ? window.__FMSGA_INSTALL_PROMPT__ || null : null);
+    let [pwaInstalled, setPwaInstalled] = (0, ee.useState)(() => typeof window < "u" && (window.matchMedia?.("(display-mode: standalone)")?.matches || window.navigator?.standalone === !0));
+    let dismissOpsBanner = () => {
+      setOpsBannerDismissed(!0);
+      try {
+        window.sessionStorage && window.sessionStorage.setItem("mhk_fmsga_ops_banner_dismissed", "1");
+      } catch {
+      }
+    };
+    let handlePwaInstall = async () => {
+      let promptEv = pwaInstallPrompt || (typeof window < "u" ? window.__FMSGA_INSTALL_PROMPT__ : null);
+      if (promptEv && typeof promptEv.prompt === "function") {
+        try {
+          await promptEv.prompt();
+          let choice = await promptEv.userChoice;
+          if (choice && choice.outcome === "accepted") {
+            setPwaInstalled(!0);
+          }
+          window.__FMSGA_INSTALL_PROMPT__ = null;
+          setPwaInstallPrompt(null);
+        } catch {
+          setPwaGuideOpen(!0);
+        }
+      } else {
+        setPwaGuideOpen(!0);
+      }
+    };
+    (0, ee.useEffect)(() => {
+      let onAvail = () => setPwaInstallPrompt(window.__FMSGA_INSTALL_PROMPT__ || null);
+      let onInst = () => {
+        setPwaInstalled(!0);
+        setPwaInstallPrompt(null);
+      };
+      window.addEventListener("fmsga-install-available", onAvail);
+      window.addEventListener("fmsga-app-installed", onInst);
+      return () => {
+        window.removeEventListener("fmsga-install-available", onAvail);
+        window.removeEventListener("fmsga-app-installed", onInst);
+      };
+    }, []);
     (0, ee.useEffect)(() => {
       document.documentElement.classList.toggle("dark", a);
       try {
@@ -19697,6 +19794,92 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
               ]
             }
           ),
+          !opsBannerDismissed && /* @__PURE__ */ (0, Y.jsxs)(
+            "div",
+            {
+              role: "region",
+              "aria-label": "Info Operasional FMSGA",
+              "data-testid": "ops-info-banner",
+              className: "flex items-start sm:items-center justify-between gap-3 rounded-xl border border-sky-200 dark:border-sky-800/70 bg-sky-50/70 dark:bg-slate-900 px-4 py-3 text-xs sm:text-sm text-slate-700 dark:text-slate-200 shadow-xs",
+              children: [
+                /* @__PURE__ */ (0, Y.jsxs)("div", { className: "flex items-start sm:items-center gap-2.5 min-w-0", children: [
+                  /* @__PURE__ */ (0, Y.jsx)("span", { className: "inline-flex shrink-0 items-center gap-1 rounded-full bg-[#00549F] px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase", children: "Info Operasional" }),
+                  /* @__PURE__ */ (0, Y.jsx)("p", { className: "leading-snug", children: "Pusat Kendali FMSGA Mayapada Hospital Kuningan beroperasi siaga 24/7. Gunakan bar aksi cepat untuk kontak darurat shift, tiket gangguan FMS, atau pasang aplikasi." })
+                ] }),
+                /* @__PURE__ */ (0, Y.jsxs)(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: dismissOpsBanner,
+                    "aria-label": "Tutup info operasional",
+                    "data-testid": "dismiss-ops-banner",
+                    className: "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200/80 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00549F]",
+                    children: [
+                      /* @__PURE__ */ (0, Y.jsx)(Ie, { className: "h-4 w-4", "aria-hidden": "true" })
+                    ]
+                  }
+                )
+              ]
+            }
+          ),
+          /* @__PURE__ */ (0, Y.jsxs)(
+            "section",
+            {
+              "aria-label": "Aksi Cepat Pusat Kendali",
+              "data-testid": "command-center-quick-actions",
+              className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 shadow-xs",
+              children: [
+                /* @__PURE__ */ (0, Y.jsxs)("div", { className: "flex items-center gap-2 min-w-0", children: [
+                  /* @__PURE__ */ (0, Y.jsx)("span", { className: "h-2 w-2 rounded-full bg-[#009B4D] shrink-0", "aria-hidden": "true" }),
+                  /* @__PURE__ */ (0, Y.jsx)("p", { className: "font-display text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100", children: "Aksi Cepat Pusat Kendali" })
+                ] }),
+                /* @__PURE__ */ (0, Y.jsxs)("div", { className: "flex flex-wrap items-center gap-2", children: [
+                  /* @__PURE__ */ (0, Y.jsxs)(
+                    "button",
+                    {
+                      type: "button",
+                      onClick: () => setEmergencyModalOpen(!0),
+                      "data-testid": "btn-emergency-shift",
+                      className: "inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/50 px-3 text-xs font-semibold text-red-700 dark:text-red-300 transition-colors hover:bg-red-600 hover:text-white dark:hover:bg-red-600 dark:hover:text-white whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600",
+                      children: [
+                        /* @__PURE__ */ (0, Y.jsx)("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ (0, Y.jsx)("path", { d: "M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" }) }),
+                        /* @__PURE__ */ (0, Y.jsx)("span", { children: "Kontak Darurat & Shift" })
+                      ]
+                    }
+                  ),
+                  /* @__PURE__ */ (0, Y.jsxs)(
+                    "a",
+                    {
+                      href: "https://fms.is-cool.dev/?view=portal-tickets",
+                      target: "_blank",
+                      rel: "noopener noreferrer",
+                      "data-testid": "btn-create-ticket",
+                      className: "inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#00549F] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#00407A] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00549F]",
+                      children: [
+                        /* @__PURE__ */ (0, Y.jsx)("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ (0, Y.jsx)("path", { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" }) }),
+                        /* @__PURE__ */ (0, Y.jsx)("span", { children: "Buat Tiket Gangguan" }),
+                        /* @__PURE__ */ (0, Y.jsx)(Ct, { className: "h-3 w-3 shrink-0", "aria-hidden": "true" })
+                      ]
+                    }
+                  ),
+                  /* @__PURE__ */ (0, Y.jsxs)(
+                    "button",
+                    {
+                      type: "button",
+                      onClick: handlePwaInstall,
+                      disabled: pwaInstalled,
+                      "data-testid": "btn-install-pwa",
+                      className: `inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009B4D] ${pwaInstalled ? "border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 opacity-80 cursor-default" : "border-[#009B4D]/30 dark:border-emerald-600/50 bg-[#009B4D]/10 dark:bg-emerald-500/15 text-[#007A3D] dark:text-emerald-300 hover:bg-[#007A3D] hover:text-white dark:hover:bg-emerald-600 dark:hover:text-white"}`,
+                      children: [
+                        /* @__PURE__ */ (0, Y.jsx)("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ (0, Y.jsx)("path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" }) }),
+                        /* @__PURE__ */ (0, Y.jsx)("span", { children: pwaInstalled ? "Aplikasi Terpasang" : "Install Aplikasi PWA" })
+                      ]
+                    }
+                  )
+                ] })
+              ]
+            }
+          ),
           /* @__PURE__ */ (0, Y.jsx)(
             Nb,
             {
@@ -19830,6 +20013,120 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
           initialFocusDivision: Pl === "OPEN" ? null : Pl,
           onClose: () => Ul(null),
           onSaveUrls: Ua
+        }
+      ),
+      emergencyModalOpen && /* @__PURE__ */ (0, Y.jsx)(
+        "div",
+        {
+          className: "fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 dark:bg-slate-950/85 p-4 backdrop-blur-xs",
+          role: "dialog",
+          "aria-modal": "true",
+          "aria-label": "Kontak Darurat dan Shift Operasional FMSGA",
+          onClick: (C) => {
+            C.target === C.currentTarget && setEmergencyModalOpen(!1);
+          },
+          children: /* @__PURE__ */ (0, Y.jsxs)("div", { className: "w-full max-w-xl max-h-[82vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl", children: [
+            /* @__PURE__ */ (0, Y.jsxs)("div", { className: "flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 px-5 py-4", children: [
+              /* @__PURE__ */ (0, Y.jsxs)("div", { children: [
+                /* @__PURE__ */ (0, Y.jsx)("p", { className: "text-[11px] font-semibold uppercase tracking-wider text-red-600 dark:text-red-400", children: "Siaga 24/7 · Mayapada Hospital Kuningan" }),
+                /* @__PURE__ */ (0, Y.jsx)("h3", { className: "font-display text-base font-bold text-slate-900 dark:text-slate-100", children: "Kontak Darurat & Jadwal Shift FMSGA" })
+              ] }),
+              /* @__PURE__ */ (0, Y.jsx)(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => setEmergencyModalOpen(!1),
+                  "aria-label": "Tutup modal kontak darurat",
+                  className: "inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white",
+                  children: /* @__PURE__ */ (0, Y.jsx)(Ie, { className: "h-4 w-4", "aria-hidden": "true" })
+                }
+              )
+            ] }),
+            /* @__PURE__ */ (0, Y.jsxs)("div", { className: "p-5 space-y-5 text-sm", children: [
+              /* @__PURE__ */ (0, Y.jsxs)("div", { className: "space-y-2.5", children: [
+                /* @__PURE__ */ (0, Y.jsx)("h4", { className: "font-display text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400", children: "Kontak Koordinasi & Posko Siaga" }),
+                /* @__PURE__ */ (0, Y.jsxs)("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5", children: [
+                  /* @__PURE__ */ (0, Y.jsxs)("a", { href: "https://wa.me/628998505892", target: "_blank", rel: "noopener noreferrer", className: "flex flex-col justify-between rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/40 p-3 hover:border-emerald-600 transition-colors", children: [
+                    /* @__PURE__ */ (0, Y.jsx)("span", { className: "text-[11px] font-semibold text-[#007A3D] dark:text-emerald-300", children: "Koordinator FMSGA (WhatsApp)" }),
+                    /* @__PURE__ */ (0, Y.jsx)("span", { className: "font-semibold text-slate-900 dark:text-slate-100 mt-0.5", children: "Selamet Efendi" }),
+                    /* @__PURE__ */ (0, Y.jsx)("span", { className: "font-mono text-xs text-slate-600 dark:text-slate-300 mt-1", children: "+62 899-8505-892" })
+                  ] }),
+                  /* @__PURE__ */ (0, Y.jsxs)("a", { href: "https://fms.is-cool.dev/?view=portal-tickets", target: "_blank", rel: "noopener noreferrer", className: "flex flex-col justify-between rounded-xl border border-[#00549F]/20 dark:border-sky-800 bg-[#00549F]/5 dark:bg-sky-950/40 p-3 hover:border-[#00549F] transition-colors", children: [
+                    /* @__PURE__ */ (0, Y.jsx)("span", { className: "text-[11px] font-semibold text-[#00549F] dark:text-sky-300", children: "Pelaporan Gangguan Online" }),
+                    /* @__PURE__ */ (0, Y.jsx)("span", { className: "font-semibold text-slate-900 dark:text-slate-100 mt-0.5", children: "Helpdesk Tiket FMS" }),
+                    /* @__PURE__ */ (0, Y.jsx)("span", { className: "font-mono text-xs text-slate-600 dark:text-slate-300 mt-1", children: "fms.is-cool.dev" })
+                  ] }),
+                  /* @__PURE__ */ (0, Y.jsxs)("div", { className: "rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 p-3", children: [
+                    /* @__PURE__ */ (0, Y.jsx)("span", { className: "text-[11px] font-semibold text-slate-500 dark:text-slate-400", children: "Posko FMS · Teknik & MEP" }),
+                    /* @__PURE__ */ (0, Y.jsx)("p", { className: "font-semibold text-slate-900 dark:text-slate-100 mt-0.5", children: "Siaga Utilitas 24 Jam" }),
+                    /* @__PURE__ */ (0, Y.jsx)("p", { className: "text-xs text-slate-600 dark:text-slate-300 mt-0.5", children: "Listrik, Genset, HVAC, Gas Medis & Lift" })
+                  ] }),
+                  /* @__PURE__ */ (0, Y.jsxs)("div", { className: "rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 p-3", children: [
+                    /* @__PURE__ */ (0, Y.jsx)("span", { className: "text-[11px] font-semibold text-slate-500 dark:text-slate-400", children: "Posko K3L & GA" }),
+                    /* @__PURE__ */ (0, Y.jsx)("p", { className: "font-semibold text-slate-900 dark:text-slate-100 mt-0.5", children: "Tanggap Darurat & Layanan Umum" }),
+                    /* @__PURE__ */ (0, Y.jsx)("p", { className: "text-xs text-slate-600 dark:text-slate-300 mt-0.5", children: "Code Red/Blue, Limbah B3, Keamanan & Armada" })
+                  ] })
+                ] })
+              ] }),
+              /* @__PURE__ */ (0, Y.jsxs)("div", { className: "space-y-2.5", children: [
+                /* @__PURE__ */ (0, Y.jsx)("h4", { className: "font-display text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400", children: "Kode Shift Operasional Aktif" }),
+                /* @__PURE__ */ (0, Y.jsx)("div", { className: "divide-y divide-slate-100 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden", children: x.filter((C) => C.countsAsOnDuty).map((C) => /* @__PURE__ */ (0, Y.jsxs)("div", { className: "flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs bg-white dark:bg-slate-900", children: [
+                  /* @__PURE__ */ (0, Y.jsxs)("div", { className: "flex items-center gap-2 min-w-0", children: [
+                    /* @__PURE__ */ (0, Y.jsx)("span", { className: "inline-flex min-w-[46px] justify-center rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 font-mono font-semibold text-slate-800 dark:text-slate-200", children: C.code }),
+                    /* @__PURE__ */ (0, Y.jsx)("span", { className: "font-medium text-slate-800 dark:text-slate-200 truncate", children: C.label })
+                  ] }),
+                  /* @__PURE__ */ (0, Y.jsxs)("div", { className: "flex items-center gap-2 shrink-0", children: [
+                    /* @__PURE__ */ (0, Y.jsx)("span", { className: "font-mono text-slate-500 dark:text-slate-400 tabular-nums", children: C.shiftHours }),
+                    /* @__PURE__ */ (0, Y.jsx)("span", { className: "rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300", children: C.status })
+                  ] })
+                ] }, C.code)) })
+              ] })
+            ] })
+          ] })
+        }
+      ),
+      pwaGuideOpen && /* @__PURE__ */ (0, Y.jsx)(
+        "div",
+        {
+          className: "fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 dark:bg-slate-950/85 p-4 backdrop-blur-xs",
+          role: "dialog",
+          "aria-modal": "true",
+          "aria-label": "Panduan Pemasangan Aplikasi PWA Portal FMSGA",
+          onClick: (C) => {
+            C.target === C.currentTarget && setPwaGuideOpen(!1);
+          },
+          children: /* @__PURE__ */ (0, Y.jsxs)("div", { className: "w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xl space-y-4", children: [
+            /* @__PURE__ */ (0, Y.jsxs)("div", { className: "flex items-center justify-between gap-2", children: [
+              /* @__PURE__ */ (0, Y.jsx)("h3", { className: "font-display text-base font-bold text-slate-900 dark:text-slate-100", children: "Install Aplikasi Portal FMSGA" }),
+              /* @__PURE__ */ (0, Y.jsx)(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => setPwaGuideOpen(!1),
+                  "aria-label": "Tutup panduan install PWA",
+                  className: "inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800",
+                  children: /* @__PURE__ */ (0, Y.jsx)(Ie, { className: "h-4 w-4", "aria-hidden": "true" })
+                }
+              )
+            ] }),
+            /* @__PURE__ */ (0, Y.jsxs)("div", { className: "space-y-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed", children: [
+              /* @__PURE__ */ (0, Y.jsx)("p", { children: "Portal FMSGA mendukung pemasangan sebagai aplikasi (PWA) di perangkat Anda:" }),
+              /* @__PURE__ */ (0, Y.jsxs)("ul", { className: "list-decimal pl-5 space-y-1.5", children: [
+                /* @__PURE__ */ (0, Y.jsxs)("li", { children: [/* @__PURE__ */ (0, Y.jsx)("strong", { children: "Chrome / Edge Desktop:" }), " Klik ikon Install di sisi kanan address bar atau menu browser → Install Portal FMSGA."] }),
+                /* @__PURE__ */ (0, Y.jsxs)("li", { children: [/* @__PURE__ */ (0, Y.jsx)("strong", { children: "Android (Chrome):" }), " Ketuk menu (⋮) → Tambahkan ke Layar Utama / Install App."] }),
+                /* @__PURE__ */ (0, Y.jsxs)("li", { children: [/* @__PURE__ */ (0, Y.jsx)("strong", { children: "iPhone / iPad (Safari):" }), " Ketuk ikon Bagikan (Share) → Tambah ke Layar Utama (Add to Home Screen)."] })
+              ] })
+            ] }),
+            /* @__PURE__ */ (0, Y.jsx)("div", { className: "flex justify-end", children: /* @__PURE__ */ (0, Y.jsx)(
+              "button",
+              {
+                type: "button",
+                onClick: () => setPwaGuideOpen(!1),
+                className: "inline-flex h-9 items-center rounded-lg bg-[#00549F] px-4 text-xs font-semibold text-white hover:bg-[#00407A]",
+                children: "Mengerti"
+              }
+            ) })
+          ] })
         }
       )
     ] });
