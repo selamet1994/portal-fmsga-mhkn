@@ -14535,9 +14535,10 @@ Error generating stack: ` + l.message + `
 
   // src/utils/appsScriptBridge.ts
   var FMSGA_GAS_API_STORAGE_KEY = "mhk_fmsga_gas_api_url";
+  var FMSGA_DEFAULT_GAS_API_URL = "https://script.google.com/macros/s/AKfycbxVFXX8E3NQt3z7NMqATQr-1H6JIuoz_STJzRv28uaamaBTw0MN7wOHlW4s9ITUEqzD/exec";
   function fmsgaGetGasApiUrl() {
     try {
-      if (typeof window > "u") return "";
+      if (typeof window > "u") return FMSGA_DEFAULT_GAS_API_URL;
       let qs = new URLSearchParams(window.location.search || "").get("gasApi");
       if (qs && qs.trim().startsWith("https://script.google.com/")) {
         let clean = qs.trim();
@@ -14546,9 +14547,10 @@ Error generating stack: ` + l.message + `
         } catch {}
         return clean;
       }
-      return (window.localStorage?.getItem(FMSGA_GAS_API_STORAGE_KEY) || "").trim();
+      let stored = (window.localStorage?.getItem(FMSGA_GAS_API_STORAGE_KEY) || "").trim();
+      return stored || FMSGA_DEFAULT_GAS_API_URL;
     } catch {
-      return "";
+      return FMSGA_DEFAULT_GAS_API_URL;
     }
   }
   function fmsgaSetGasApiUrl(url) {
