@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fmsga-portal-v14-tanpa-akses-cepat';
+const CACHE_NAME = 'fmsga-portal-v15-tanpa-penanda';
 const APP_SHELL_URLS = [
   './',
   './index.html',

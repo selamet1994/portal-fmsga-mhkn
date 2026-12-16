@@ -390,16 +390,6 @@
   html.dark body{
     background:linear-gradient(180deg,#04182d 0,#0a1f3d 340px,#071426 100%) !important;
   }
-  /* Penanda versi tampilan */
-  body::after{
-    content:"Portal FMSGA · Tampilan C Mayapada Blue + Paket Keren";
-    position:fixed; left:14px; bottom:14px; z-index:46;
-    background:var(--c-grad); color:#fff; font-size:11px; font-weight:800;
-    padding:8px 14px; border-radius:999px; letter-spacing:.2px;
-    box-shadow:0 14px 34px rgba(6,42,94,.4); pointer-events:none;
-  }
-  @media (max-width:640px){ body::after{left:10px;bottom:10px;font-size:10px;padding:7px 11px} }
-
   /* ---------- Header gradien biru ---------- */
   header.sticky{
     background:var(--c-grad) !important; border-bottom:none !important;
