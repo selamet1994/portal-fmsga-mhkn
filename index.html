@@ -21063,5 +21063,86 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
 
 <footer id="hak-cipta-selamet-efendi-mhkn" style="position:relative;z-index:5;margin:28px auto 0;padding:18px 20px 26px;text-align:center;font:600 13px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;color:#33506e;background:linear-gradient(90deg,rgba(219,234,254,.65),rgba(204,251,241,.65));border-top:1px solid rgba(37,99,235,.18)">© 2026 Selamet Efendi MHKN. Hak cipta dilindungi. Dilarang menghapus, mengubah, atau mengklaim kepemilikan tanpa izin pembuat. Pembuat: Selamet Efendi MHKN.</footer>
 <!-- © 2026 Selamet Efendi MHKN. Hak cipta dilindungi. Dilarang menghapus, mengubah, atau mengklaim kepemilikan tanpa izin pembuat. Pembuat: Selamet Efendi MHKN. -->
+
+<style id="portal-pilihan-fms-biomedis-style">
+#portal-pilihan-menu{position:fixed;z-index:99999;min-width:250px;max-width:min(320px,calc(100vw - 24px));padding:8px;border-radius:18px;background:#fff;color:#0f2b46;border:1px solid rgba(0,84,159,.18);box-shadow:0 22px 55px rgba(2,44,84,.30);font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+#portal-pilihan-menu[hidden]{display:none!important}
+#portal-pilihan-menu .ppm-title{padding:8px 12px 6px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#52708d}
+#portal-pilihan-menu a{display:flex;align-items:center;gap:12px;padding:12px;border-radius:13px;text-decoration:none;color:#0f2b46!important;background:transparent}
+#portal-pilihan-menu a:hover,#portal-pilihan-menu a:focus-visible{background:linear-gradient(90deg,#e8f3ff,#e6fff6);outline:2px solid #0b7fab;outline-offset:-2px}
+#portal-pilihan-menu .ppm-ico{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:12px;color:#fff;font-weight:900;font-size:15px;background:linear-gradient(135deg,#00549f,#00a6c8)}
+#portal-pilihan-menu a:last-child .ppm-ico{background:linear-gradient(135deg,#007a3d,#00b894)}
+#portal-pilihan-menu .ppm-name{display:block;font-size:16px;font-weight:800;line-height:1.2;color:#0f2b46}
+#portal-pilihan-menu .ppm-url{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:#52708d}
+#portal-pilihan-menu .ppm-arrow{margin-left:auto;font-size:18px;font-weight:800;color:#0077b6}
+html.dark #portal-pilihan-menu{background:#0b2e2a;color:#ecfdf5;border-color:rgba(110,231,183,.35);box-shadow:0 22px 55px rgba(0,0,0,.55)}
+html.dark #portal-pilihan-menu .ppm-title,html.dark #portal-pilihan-menu .ppm-url{color:#a7d8c9}
+html.dark #portal-pilihan-menu a,html.dark #portal-pilihan-menu .ppm-name{color:#ecfdf5!important}
+html.dark #portal-pilihan-menu a:hover,html.dark #portal-pilihan-menu a:focus-visible{background:rgba(16,185,129,.18)}
+@media(max-width:640px){#portal-pilihan-menu{min-width:min(280px,calc(100vw - 24px))}}
+</style>
+<script id="portal-pilihan-fms-biomedis">
+(function(){
+  var menu=null,btn=null;
+  function findButton(){
+    var links=document.querySelectorAll('a,button');
+    for(var i=0;i<links.length;i++){
+      if((links[i].textContent||'').replace(/\s+/g,' ').trim().indexOf('Buka Portal FMS')===0)return links[i];
+    }
+    return null;
+  }
+  function ensureMenu(){
+    if(menu)return menu;
+    menu=document.createElement('div');
+    menu.id='portal-pilihan-menu';
+    menu.setAttribute('role','menu');
+    menu.setAttribute('aria-label','Pilihan portal');
+    menu.hidden=true;
+    menu.innerHTML='<div class="ppm-title">Pilih Portal</div>'
+      +'<a role="menuitem" href="https://fmsmhkn.my.id" target="_blank" rel="noopener noreferrer"><span class="ppm-ico">F</span><span><span class="ppm-name">FMS</span><span class="ppm-url">fmsmhkn.my.id</span></span><span class="ppm-arrow" aria-hidden="true">↗</span></a>'
+      +'<a role="menuitem" href="https://biomedismhkn.my.id" target="_blank" rel="noopener noreferrer"><span class="ppm-ico">B</span><span><span class="ppm-name">Biomedis</span><span class="ppm-url">biomedismhkn.my.id</span></span><span class="ppm-arrow" aria-hidden="true">↗</span></a>';
+    document.body.appendChild(menu);
+    menu.addEventListener('click',function(e){if(e.target.closest('a'))closeMenu();});
+    return menu;
+  }
+  function position(){
+    if(!menu||menu.hidden||!btn)return;
+    var r=btn.getBoundingClientRect(),w=menu.offsetWidth,h=menu.offsetHeight;
+    var left=Math.min(Math.max(12,r.left),window.innerWidth-w-12);
+    var top=r.bottom+10;
+    if(top+h>window.innerHeight-12)top=Math.max(12,r.top-h-10);
+    menu.style.left=left+'px';menu.style.top=top+'px';
+  }
+  function closeMenu(){
+    if(menu)menu.hidden=true;
+    if(btn)btn.setAttribute('aria-expanded','false');
+  }
+  function toggle(e){
+    e.preventDefault();e.stopPropagation();
+    ensureMenu();
+    if(menu.hidden){menu.hidden=false;btn.setAttribute('aria-expanded','true');position();var first=menu.querySelector('a');if(first)first.focus({preventScroll:true});}
+    else closeMenu();
+  }
+  function bind(){
+    var found=findButton();
+    if(!found||found===btn)return;
+    btn=found;
+    btn.setAttribute('aria-haspopup','menu');
+    btn.setAttribute('aria-expanded','false');
+    if(!btn.querySelector('.ppm-chevron')){
+      var chev=document.createElement('span');chev.className='ppm-chevron';chev.textContent='▾';chev.setAttribute('aria-hidden','true');btn.appendChild(chev);
+    }
+    btn.addEventListener('click',toggle,true);
+  }
+  document.addEventListener('click',function(e){
+    if(menu&&!menu.hidden&&!menu.contains(e.target)&&e.target!==btn&&!(btn&&btn.contains(e.target)))closeMenu();
+  },true);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});
+  window.addEventListener('resize',position);
+  window.addEventListener('scroll',position,true);
+  bind();
+  new MutationObserver(bind).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
