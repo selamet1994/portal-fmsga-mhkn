@@ -20962,10 +20962,9 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
   #pk-ticker{overflow:hidden;background:linear-gradient(90deg,#062a5e,#0757b8,#00a6c8);color:#fff;border-radius:999px;padding:10px 0;margin:14px 0;font-weight:700}
   #pk-ticker div{display:inline-block;white-space:nowrap;padding-left:100%;animation:pk-scroll 28s linear infinite}
   @keyframes pk-scroll{to{transform:translateX(-100%)}}
-  #pk-quick{position:fixed;right:14px;bottom:64px;z-index:47;display:flex;flex-direction:column;gap:10px}
-  #pk-quick a,#pk-quick button{background:linear-gradient(90deg,#0757b8,#00a6c8);color:#fff!important;border:none;border-radius:999px;padding:11px 18px;font-weight:800;box-shadow:0 16px 34px rgba(6,42,94,.4);text-decoration:none;cursor:pointer;font-size:.85rem;text-align:center}
-  #pk-quick a:hover,#pk-quick button:hover{transform:translateY(-2px)}
-  @media(max-width:640px){#pk-quick{right:8px;bottom:52px;gap:7px}#pk-quick a,#pk-quick button{padding:8px 11px;font-size:.72rem;opacity:.94}#pk-greet{padding:18px 20px 0}#pk-spot{margin:14px 20px 20px}}
+  #pk-dark{background:linear-gradient(90deg,#0757b8,#00a6c8);color:#fff!important;border:none;border-radius:999px;padding:9px 16px;font-weight:800;box-shadow:0 10px 24px rgba(6,42,94,.3);cursor:pointer;font-size:.82rem;margin-left:10px;white-space:nowrap}
+  #pk-dark:hover{transform:translateY(-1px)}
+  @media(max-width:640px){#pk-greet{padding:18px 20px 0}#pk-spot{margin:14px 20px 20px}#pk-dark{padding:7px 11px;font-size:.72rem}}
   .pk-reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
   .pk-reveal.pk-in{opacity:1;transform:none}
   #pk-greet{color:#fff;font-weight:850;font-size:clamp(1.2rem,2.4vw,1.7rem);margin:0 0 6px;padding:22px 28px 0;position:relative;z-index:2}
@@ -21041,21 +21040,11 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
         ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();
       });
     }
-    /* Akses cepat melayang + mode gelap/terang (tanpa banner PWA) */
-    var q=document.createElement('div'); q.id='pk-quick';
-    q.innerHTML='<a href="https://fmsmhkn.my.id" target="_blank" rel="noopener">🎫 Tiket FMS</a>'+
-      '<button type="button" data-pk-go="Jadwal">🗓️ Jadwal Tim</button>'+
-      '<button type="button" data-pk-go="Kontak">🚨 Kontak Darurat</button>'+
-      '<button type="button" data-pk-go="Indikator">📊 Indikator Mutu</button>'+
-      '<button type="button" id="pk-dark">🌙 Mode Gelap</button>';
-    document.body.appendChild(q);
-    $$('#pk-quick [data-pk-go]').forEach(function(b){
-      b.addEventListener('click',function(){
-        var target=$$('aside nav button, main h2').filter(function(el){return txt(el).indexOf(b.getAttribute('data-pk-go'))>-1})[0];
-        if(target){target.click&&target.click();target.scrollIntoView({behavior:'smooth',block:'start'});}
-      });
-    });
-    var darkBtn=$('#pk-dark');
+    /* Mode gelap/terang di header (tanpa akses cepat melayang, tanpa banner PWA) */
+    var darkBtn=document.createElement('button');
+    darkBtn.type='button'; darkBtn.id='pk-dark'; darkBtn.textContent='🌙 Mode Gelap';
+    var headerBar=$('header.sticky')||hero||document.body;
+    headerBar.appendChild(darkBtn);
     function syncDark(){darkBtn.textContent=document.documentElement.classList.contains('dark')?'☀️ Mode Terang':'🌙 Mode Gelap'}
     try{if(localStorage.getItem('pk-dark')==='1')document.documentElement.classList.add('dark')}catch(e){}
     syncDark();

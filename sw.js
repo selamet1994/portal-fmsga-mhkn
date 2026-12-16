@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fmsga-portal-v13-paket-keren';
+const CACHE_NAME = 'fmsga-portal-v14-tanpa-akses-cepat';
 const APP_SHELL_URLS = [
   './',
   './index.html',
