@@ -1,4 +1,5 @@
-const CACHE_NAME = 'fmsga-portal-v15-tanpa-penanda';
+/* © 2026 Selamet Efendi MHKN. Hak cipta dilindungi. Dilarang menghapus, mengubah, atau mengklaim kepemilikan tanpa izin pembuat. Pembuat: Selamet Efendi MHKN. */
+const CACHE_NAME = 'fmsga-portal-v16-hak-cipta';
 const APP_SHELL_URLS = [
   './',
   './index.html',
