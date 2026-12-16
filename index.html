@@ -371,6 +371,138 @@
   html.dark ::-webkit-scrollbar-thumb { background: rgba(71, 85, 105, 0.65); }
   html.dark ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.85); }
 </style>
+<style id="fmsga-theme-c-mayapada-blue">
+  /* ============================================================
+     Gaya C — Mayapada Blue Gradient Premium (16 Des 2026)
+     Lapisan tema di atas tampilan existing: hanya visual.
+     Fungsi, teks, link, ID, JS, backend, data, PIN tidak diubah.
+     ============================================================ */
+  :root{
+    --c-navy:#062a5e; --c-blue:#0757b8; --c-cyan:#00a6c8; --c-green:#19c37d;
+    --c-ink:#0b2545; --c-soft:#eef4fb;
+    --c-grad:linear-gradient(120deg,#062a5e 0%,#0757b8 45%,#00a6c8 80%,#19c37d 115%);
+    --c-grad-btn:linear-gradient(90deg,#0757b8,#00a6c8);
+  }
+  body{
+    background:linear-gradient(180deg,#dbeafe 0,#eef4fb 340px,#eef4fb 100%) !important;
+    color:var(--c-ink);
+  }
+  html.dark body{
+    background:linear-gradient(180deg,#04182d 0,#0a1f3d 340px,#071426 100%) !important;
+  }
+  /* Penanda versi tampilan */
+  body::after{
+    content:"Portal FMSGA · Tampilan C Mayapada Blue";
+    position:fixed; left:14px; bottom:14px; z-index:46;
+    background:var(--c-grad); color:#fff; font-size:11px; font-weight:800;
+    padding:8px 14px; border-radius:999px; letter-spacing:.2px;
+    box-shadow:0 14px 34px rgba(6,42,94,.4); pointer-events:none;
+  }
+  @media (max-width:640px){ body::after{left:10px;bottom:10px;font-size:10px;padding:7px 11px} }
+
+  /* ---------- Header gradien biru ---------- */
+  header.sticky{
+    background:var(--c-grad) !important; border-bottom:none !important;
+    box-shadow:0 18px 40px -14px rgba(6,42,94,.55) !important;
+  }
+  header.sticky, header.sticky *{ color:#fff !important; }
+  header.sticky input{
+    background:#fff !important; color:#334155 !important; border:none !important;
+    border-radius:999px !important; box-shadow:0 14px 34px rgba(6,42,94,.35);
+    padding-top:.65rem !important; padding-bottom:.65rem !important;
+  }
+  header.sticky input::placeholder{ color:#94a3b8 !important; }
+  header.sticky button{
+    border-radius:999px !important; border:1px solid rgba(255,255,255,.45) !important;
+    background:rgba(255,255,255,.14) !important; font-weight:700;
+  }
+  header.sticky button:hover{ background:rgba(255,255,255,.28) !important; }
+  /* Tombol Mode Admin di header: putih mencolok */
+  header.sticky button:last-of-type{
+    background:#fff !important; color:var(--c-blue) !important; border:none !important;
+    box-shadow:0 12px 28px rgba(6,42,94,.4);
+  }
+  header.sticky button:last-of-type *{ color:var(--c-blue) !important; }
+
+  /* ---------- Sidebar gradien navy ---------- */
+  aside > div{
+    background:linear-gradient(180deg,#062a5e 0%,#0757b8 70%,#0077b6 100%) !important;
+    border-right:none !important;
+  }
+  aside, aside *{ color:#e2f2ff !important; }
+  aside img{ background:#fff !important; border-radius:14px; padding:6px 10px; mix-blend-mode:normal !important; }
+  aside nav button{ border-radius:14px !important; font-weight:650; }
+  aside nav button:hover{ background:rgba(255,255,255,.16) !important; }
+  aside nav button[aria-current="page"]{ background:#fff !important; }
+  aside nav button[aria-current="page"], aside nav button[aria-current="page"] *{ color:var(--c-blue) !important; }
+  aside a{ border-radius:14px !important; }
+  aside a:hover{ background:rgba(255,255,255,.16) !important; }
+
+  /* ---------- Hero gradien C ---------- */
+  section[aria-label="Portal Utama FMSGA Mayapada Hospital Kuningan"]{
+    background:var(--c-grad) !important; border:none !important;
+    border-radius:32px !important; position:relative; overflow:hidden;
+    box-shadow:0 34px 70px -20px rgba(6,42,94,.6) !important;
+  }
+  section[aria-label="Portal Utama FMSGA Mayapada Hospital Kuningan"] h1,
+  section[aria-label="Portal Utama FMSGA Mayapada Hospital Kuningan"] h2{
+    font-size:clamp(1.9rem,3.4vw,3rem) !important; line-height:1.08 !important;
+    letter-spacing:-.02em; font-weight:850 !important; color:#fff !important;
+  }
+  section[aria-label="Portal Utama FMSGA Mayapada Hospital Kuningan"] a,
+  section[aria-label="Portal Utama FMSGA Mayapada Hospital Kuningan"] button{
+    border-radius:999px !important; font-weight:800 !important;
+  }
+
+  /* ---------- Kartu & panel melayang ---------- */
+  main section[data-testid],
+  [data-testid="command-center-quick-actions"],
+  section[aria-label="Ringkasan Kinerja FMSGA"] > div > div{
+    border-radius:26px !important; border:1px solid rgba(7,87,184,.12) !important;
+    box-shadow:0 20px 46px rgba(11,37,69,.12) !important;
+  }
+  html.dark main section[data-testid],
+  html.dark [data-testid="command-center-quick-actions"]{
+    background:rgba(10,31,61,.92) !important; border-color:rgba(0,166,200,.25) !important;
+  }
+  [data-testid^="portal-card-"]{
+    border-radius:26px !important; border-top:6px solid var(--c-blue) !important;
+    box-shadow:0 22px 48px rgba(11,37,69,.16) !important; overflow:hidden;
+  }
+  [data-testid="portal-card-GA"]{ border-top-color:var(--c-cyan) !important; }
+  [data-testid="portal-card-K3L"]{ border-top-color:var(--c-green) !important; }
+  [data-testid^="portal-card-"] > div:first-child{ display:none !important; }
+  [data-testid^="portal-card-"] .h-10.w-10{
+    width:3.6rem !important; height:3.6rem !important; border-radius:18px !important;
+    background:#e8f2ff !important;
+  }
+  [data-testid="portal-card-GA"] .h-10.w-10{ background:#e0f7fb !important; }
+  [data-testid="portal-card-K3L"] .h-10.w-10{ background:#e2f8ec !important; }
+  [data-testid^="launch-portal-"]{
+    background:var(--c-grad-btn) !important; color:#fff !important;
+    border:none !important; border-radius:999px !important; font-weight:800 !important;
+    box-shadow:0 14px 30px -10px rgba(7,87,184,.65) !important;
+  }
+  [data-testid="launch-portal-GA"]{ background:linear-gradient(90deg,#0090b3,#00a6c8) !important; }
+  [data-testid="launch-portal-K3L"]{ background:linear-gradient(90deg,#0da35f,#19c37d) !important; }
+
+  /* ---------- Judul, tombol, input umum ---------- */
+  main h2{ color:var(--c-ink); letter-spacing:-.01em; }
+  html.dark main h2{ color:#e2f2ff; }
+  main button{ border-radius:999px; }
+  main input, main select, main textarea{ border-radius:14px !important; }
+  main input:focus, main select:focus, main textarea:focus{
+    outline:2px solid rgba(0,166,200,.55) !important; outline-offset:1px;
+  }
+  [data-testid^="indicator-card-"],[data-testid^="program-card-"],[data-testid^="photo-card-"]{
+    border-radius:22px !important; overflow:hidden;
+    box-shadow:0 16px 38px rgba(11,37,69,.12) !important;
+  }
+  footer{
+    background:transparent !important; border-top:none !important; text-align:center;
+  }
+  #fmsga-back-to-top{ background:var(--c-grad-btn) !important; }
+</style>
 </head>
   <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased transition-colors duration-200">
     <div id="root"></div>
