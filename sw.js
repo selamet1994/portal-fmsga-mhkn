@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fmsga-portal-v12-c-mayapada-blue';
+const CACHE_NAME = 'fmsga-portal-v13-paket-keren';
 const APP_SHELL_URLS = [
   './',
   './index.html',

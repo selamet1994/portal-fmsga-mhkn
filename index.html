@@ -392,7 +392,7 @@
   }
   /* Penanda versi tampilan */
   body::after{
-    content:"Portal FMSGA · Tampilan C Mayapada Blue";
+    content:"Portal FMSGA · Tampilan C Mayapada Blue + Paket Keren";
     position:fixed; left:14px; bottom:14px; z-index:46;
     background:var(--c-grad); color:#fff; font-size:11px; font-weight:800;
     padding:8px 14px; border-radius:999px; letter-spacing:.2px;
@@ -20950,5 +20950,130 @@ function writeTableSheet_(ss, sheetName, headers, dataRows) {
   }
 })();
 </script>
+<!-- Paket Keren Portal FMSGA (di atas Gaya C) — lapisan tambahan aman.
+     Tanpa banner install PWA (keputusan Selamet Efendi 20:18 WIB).
+     Fungsi/teks/link/ID/JS/backend/data/PIN existing tidak diubah. -->
+<style id="fmsga-paket-keren">
+  #pk-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:18px 0}
+  .pk-stat{background:rgba(255,255,255,.92);border-radius:22px;padding:16px 18px;box-shadow:0 18px 40px rgba(11,37,69,.14);border-top:5px solid #0757b8}
+  html.dark .pk-stat{background:rgba(10,31,61,.94);color:#e2f2ff}
+  .pk-stat b{font-size:1.7rem;display:block;line-height:1.1}
+  .pk-stat span{font-size:.8rem;opacity:.75;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  #pk-ticker{overflow:hidden;background:linear-gradient(90deg,#062a5e,#0757b8,#00a6c8);color:#fff;border-radius:999px;padding:10px 0;margin:14px 0;font-weight:700}
+  #pk-ticker div{display:inline-block;white-space:nowrap;padding-left:100%;animation:pk-scroll 28s linear infinite}
+  @keyframes pk-scroll{to{transform:translateX(-100%)}}
+  #pk-quick{position:fixed;right:14px;bottom:64px;z-index:47;display:flex;flex-direction:column;gap:10px}
+  #pk-quick a,#pk-quick button{background:linear-gradient(90deg,#0757b8,#00a6c8);color:#fff!important;border:none;border-radius:999px;padding:11px 18px;font-weight:800;box-shadow:0 16px 34px rgba(6,42,94,.4);text-decoration:none;cursor:pointer;font-size:.85rem;text-align:center}
+  #pk-quick a:hover,#pk-quick button:hover{transform:translateY(-2px)}
+  @media(max-width:640px){#pk-quick{right:8px;bottom:52px;gap:7px}#pk-quick a,#pk-quick button{padding:8px 11px;font-size:.72rem;opacity:.94}#pk-greet{padding:18px 20px 0}#pk-spot{margin:14px 20px 20px}}
+  .pk-reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+  .pk-reveal.pk-in{opacity:1;transform:none}
+  #pk-greet{color:#fff;font-weight:850;font-size:clamp(1.2rem,2.4vw,1.7rem);margin:0 0 6px;padding:22px 28px 0;position:relative;z-index:2}
+  #pk-spot{display:flex;gap:10px;margin:16px 28px 24px;max-width:560px;position:relative;z-index:2}
+  #pk-spot input{flex:1;border:none;border-radius:999px;padding:13px 20px;font-size:1rem;background:#fff;color:#0b2545;box-shadow:0 16px 36px rgba(6,42,94,.35)}
+  #pk-chart-wrap{background:rgba(255,255,255,.92);border-radius:22px;padding:16px 18px;box-shadow:0 18px 40px rgba(11,37,69,.14);margin:18px 0}
+  html.dark #pk-chart-wrap{background:rgba(10,31,61,.94);color:#e2f2ff}
+</style>
+<script id="fmsga-paket-keren-js">
+(function(){
+  if(window.__pkDone)return; window.__pkDone=true;
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  function txt(el){return el?el.textContent.replace(/\s+/g,' ').trim():''}
+  function ready(fn){if(document.readyState!=='loading')fn();else document.addEventListener('DOMContentLoaded',fn)}
+  ready(function(){ setTimeout(init,600); });
+  function init(){
+    var main=$('main'); if(!main)return;
+    var hero=$('section[aria-label="Portal Utama FMSGA Mayapada Hospital Kuningan"]');
+    /* Sapaan sesuai jam + pencarian spotlight di hero */
+    if(hero && !$('#pk-greet')){
+      var h=new Date().getHours();
+      var sapa=h<11?'Selamat pagi':h<15?'Selamat siang':h<19?'Selamat sore':'Selamat malam';
+      var g=document.createElement('p'); g.id='pk-greet'; g.textContent=sapa+', Tim FMSGA 👋';
+      hero.insertBefore(g,hero.firstChild);
+      var spot=document.createElement('div'); spot.id='pk-spot';
+      spot.innerHTML='<input type="search" placeholder="Cari menu, jadwal, pengumuman…" aria-label="Pencarian portal">';
+      hero.appendChild(spot);
+      var inp=spot.querySelector('input');
+      inp.addEventListener('input',function(){
+        var orig=$('header.sticky input');
+        if(orig){orig.value=inp.value;orig.dispatchEvent(new Event('input',{bubbles:true}));}
+      });
+    }
+    /* Statistik bergerak dari data tampil */
+    var bodyTxt=txt(document.body);
+    var pct=(bodyTxt.match(/(\d{1,3}[.,]\d)\s*%/)||[])[1]||'—';
+    var cuaca=(bodyTxt.match(/(\d{2})\s*°C/)||[])[0]||'—';
+    var pengumuman=$$('[data-testid^="program-card-"]').length;
+    var stats=document.createElement('div'); stats.id='pk-stats';
+    stats.innerHTML=
+      '<div class="pk-stat"><span>Indikator Mutu</span><b data-count="'+pct+'">'+pct+'%</b></div>'+
+      '<div class="pk-stat" style="border-top-color:#00a6c8"><span>Pengumuman Program</span><b>'+pengumuman+'</b></div>'+
+      '<div class="pk-stat" style="border-top-color:#19c37d"><span>Cuaca Kuningan</span><b>'+cuaca+'</b></div>'+
+      '<div class="pk-stat" style="border-top-color:#f59e0b"><span>Hari Ini</span><b style="font-size:1.15rem">'+new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+'</b></div>';
+    if(hero&&hero.parentNode)hero.parentNode.insertBefore(stats,hero.nextSibling);else main.insertBefore(stats,main.firstChild);
+    /* Ticker pengumuman */
+    var items=$$('[data-testid^="program-card-"]').map(function(c){return txt(c).slice(0,90)}).filter(Boolean);
+    if(items.length){
+      var t=document.createElement('div'); t.id='pk-ticker';
+      t.innerHTML='<div>📢 '+items.join(' &nbsp;•&nbsp; ')+'</div>';
+      stats.parentNode.insertBefore(t,stats.nextSibling);
+    }
+    /* Grafik mini Indikator Mutu dari persen yang tampil */
+    var pcts=$$('[data-testid^="indicator-card-"]').map(function(c){
+      var m=txt(c).match(/(\d{1,3}[.,]\d+)\s*%/); return m?parseFloat(m[1].replace(',','.')):null;
+    }).filter(function(v){return v!==null});
+    if(pcts.length>1){
+      var wrap=document.createElement('div'); wrap.id='pk-chart-wrap';
+      wrap.innerHTML='<strong>Grafik Indikator Mutu</strong><canvas id="pk-chart" height="90" style="width:100%"></canvas>';
+      (t||stats).parentNode.insertBefore(wrap,(t||stats).nextSibling);
+      var cv=wrap.querySelector('canvas'),ctx=cv.getContext('2d');
+      cv.width=wrap.clientWidth-36;
+      var max=100,min=Math.min.apply(null,pcts.concat([90]));
+      ctx.strokeStyle='#0757b8';ctx.lineWidth=3;ctx.beginPath();
+      pcts.forEach(function(v,i){
+        var x=10+i*(cv.width-20)/(pcts.length-1),y=80-((v-min)/(max-min))*65;
+        i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+      });ctx.stroke();
+      ctx.fillStyle='#00a6c8';
+      pcts.forEach(function(v,i){
+        var x=10+i*(cv.width-20)/(pcts.length-1),y=80-((v-min)/(max-min))*65;
+        ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();
+      });
+    }
+    /* Akses cepat melayang + mode gelap/terang (tanpa banner PWA) */
+    var q=document.createElement('div'); q.id='pk-quick';
+    q.innerHTML='<a href="https://fmsmhkn.my.id" target="_blank" rel="noopener">🎫 Tiket FMS</a>'+
+      '<button type="button" data-pk-go="Jadwal">🗓️ Jadwal Tim</button>'+
+      '<button type="button" data-pk-go="Kontak">🚨 Kontak Darurat</button>'+
+      '<button type="button" data-pk-go="Indikator">📊 Indikator Mutu</button>'+
+      '<button type="button" id="pk-dark">🌙 Mode Gelap</button>';
+    document.body.appendChild(q);
+    $$('#pk-quick [data-pk-go]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var target=$$('aside nav button, main h2').filter(function(el){return txt(el).indexOf(b.getAttribute('data-pk-go'))>-1})[0];
+        if(target){target.click&&target.click();target.scrollIntoView({behavior:'smooth',block:'start'});}
+      });
+    });
+    var darkBtn=$('#pk-dark');
+    function syncDark(){darkBtn.textContent=document.documentElement.classList.contains('dark')?'☀️ Mode Terang':'🌙 Mode Gelap'}
+    try{if(localStorage.getItem('pk-dark')==='1')document.documentElement.classList.add('dark')}catch(e){}
+    syncDark();
+    darkBtn.addEventListener('click',function(){
+      var on=document.documentElement.classList.toggle('dark');
+      try{localStorage.setItem('pk-dark',on?'1':'0')}catch(e){}
+      syncDark();
+    });
+    /* Animasi kartu halus */
+    var cards=$$('main section[data-testid],[data-testid^="portal-card-"],[data-testid^="indicator-card-"],[data-testid^="program-card-"]');
+    cards.forEach(function(c){c.classList.add('pk-reveal')});
+    if('IntersectionObserver' in window){
+      var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('pk-in');io.unobserve(e.target)}})},{threshold:.08});
+      cards.forEach(function(c){io.observe(c)});
+    }else cards.forEach(function(c){c.classList.add('pk-in')});
+  }
+})();
+</script>
+
 </body>
 </html>
